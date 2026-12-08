@@ -995,7 +995,7 @@ function morePage(){
 }
 async function renderShop(){
  const grid=document.getElementById("grid");
- grid.innerHTML=`<section class="box" style="--ac:#f5c542;--ac2:#f5c5422b"><header>${IC.coin}<h2>Shop</h2></header><div class="bd"><div class="note">Browse the existing trader catalogue or open World Events to place a wallet-paid order for a loot airdrop, zombie horde or custom gas airdrop. Event orders require admin review and are not deployed automatically.</div></div></section>${traderPage()}`;
+ grid.innerHTML=traderPage();
  wireTraderPage();
 }
 function activeNav(t){return ["dash"].includes(t)?"home":["kills","hits","online","feeds"].includes(t)?"feeds":t==="map"?"map":["trader","shop"].includes(t)?"shop":t==="factions"?"factions":t}
