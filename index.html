@@ -135,12 +135,112 @@ body{background:#080a0d;color:#f2f3f5}body.booting #app,body.booting #publicHome
 @media(max-width:900px){.public-hero{grid-template-columns:1fr;padding:60px 0}.hero-visual{max-width:650px;width:100%;margin:0 auto}.feature-grid{grid-template-columns:repeat(2,1fr)}.private-section{padding:45px 5%;gap:6%}#app{padding-left:250px;padding-right:20px}.workspace-context{padding-left:10px}.context-label{display:none}}
 @media(max-width:650px){#publicHome{padding:0 20px}.public-nav{height:68px}.public-nav nav{display:none}.public-brand{font-size:16px}.public-login{font-size:10px;padding:10px}.public-hero{padding:54px 0 48px;min-height:0}.hero-copy h1{font-size:58px;letter-spacing:-3px}.hero-copy>p{font-size:14px}.hero-proof{margin-top:35px;gap:12px}.hero-proof span{font-size:8px}.hero-visual{padding:16px 8px 20px}.visual-frame{padding:15px;transform:none}.visual-title{font-size:22px}.public-strip{justify-content:center}.public-strip>span{width:100%;text-align:center}.public-strip i{display:none}.feature-section{padding:65px 0}.feature-grid{grid-template-columns:1fr 1fr;gap:8px}.feature-grid article{padding:16px;min-height:235px}.feature-grid small{left:16px}.private-section{grid-template-columns:1fr;padding:35px 22px;gap:25px;margin-bottom:50px}.public-footer{gap:12px;flex-wrap:wrap}.public-footer>span{order:3;width:100%}#app{padding:0 14px calc(env(safe-area-inset-bottom) + 100px);max-width:100%}.workspace-topbar{height:68px;margin-bottom:15px}.workspace-brand{min-width:0;font-size:12px;gap:7px}.workspace-brand img{width:27px;height:27px}.workspace-brand small{font-size:7px}.workspace-context{display:none}.workspace-user{gap:8px;font-size:9px}.workspace-user a{font-size:8px}.nav{left:10px;right:10px;top:auto;bottom:calc(env(safe-area-inset-bottom) + 8px);width:auto;max-width:none;height:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex-direction:row;gap:1px;padding:5px;border-radius:9px;background:#14161b}.nav button{flex-direction:column;justify-content:center;gap:4px;padding:8px 0}.nav button svg{width:20px;height:20px}.nav .lb{font-size:8px}.nav button.on:after{left:22%;right:22%;top:auto;bottom:0;width:auto;height:2px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:11px 5px}.stat>svg{width:24px;height:24px}#grid{grid-template-columns:1fr}.grid{margin-top:10px;gap:10px}.box h2{font-size:15px}}
 @media(max-width:370px){.hero-copy h1{font-size:49px}.feature-grid{grid-template-columns:1fr}.workspace-brand small{display:none}.workspace-user{font-size:8px}}
+
+/* v36 public homepage refresh — intentionally scoped to #publicHome */
+#publicHome{max-width:1240px;margin:0 auto;padding:0 34px 48px;color:#f4f3f5;background:radial-gradient(ellipse at 80% 12%,#35171d66 0,transparent 38%),#08090c}
+#publicHome .public-nav{height:86px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+#publicHome .public-brand{display:flex;align-items:center;gap:11px;color:#f6f3f3;text-decoration:none;font-size:17px;font-weight:850;letter-spacing:2px}
+#publicHome .public-brand img{width:38px;height:38px;object-fit:contain}
+#publicHome .public-brand span span{color:#e34b52}
+#publicHome .public-nav nav{display:flex;gap:34px}
+#publicHome .public-nav nav a,#publicHome .public-footer>a:last-child{color:#aeb0b8;text-decoration:none;font-size:11px;font-weight:750;letter-spacing:1.3px;text-transform:uppercase}
+#publicHome .public-nav nav a:hover,#publicHome .public-footer>a:last-child:hover{color:#fff}
+#publicHome .public-login{border:1px solid #77343a;background:#251316;color:#ffe3e4;padding:12px 17px;border-radius:5px;text-decoration:none;font-size:11px;font-weight:800;letter-spacing:1px}
+.home-hero-v36{min-height:600px;display:grid;grid-template-columns:1fr 1.02fr;align-items:center;gap:5%;padding:78px 0 82px;position:relative}
+.home-copy-v36{position:relative;z-index:2}
+.home-kicker-v36{display:flex;align-items:center;gap:10px;color:#e77b7f;font-size:10px;font-weight:850;letter-spacing:2.2px}
+.home-kicker-v36 i,.home-preview-head-v36 i{width:7px;height:7px;border-radius:50%;background:#e34b52;box-shadow:0 0 14px #e34b52;display:inline-block}
+.home-copy-v36 h1{font-size:clamp(54px,6.5vw,88px);line-height:.94;letter-spacing:-5px;margin:24px 0 24px;font-weight:950;color:#f7f5f5}
+.home-copy-v36 h1 em{font-style:normal;color:#e34b52}
+.home-lead-v36{max-width:510px;color:#aeb0b8;font-size:16px;line-height:1.8;margin:0}
+.home-actions-v36{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:34px}
+.home-primary-v36{display:flex;align-items:center;gap:12px;padding:16px 19px;background:linear-gradient(120deg,#b92d37,#7d2029);border:1px solid #e45a61;border-radius:5px;color:white;text-decoration:none;font-size:11px;font-weight:900;letter-spacing:1px;box-shadow:0 12px 34px #9c263333}
+.home-primary-v36 b{font-size:17px;margin-left:7px}
+.discord-mark-v36{font-size:18px}
+.home-secondary-v36{color:#d0cbd0;text-decoration:none;font-size:10px;font-weight:850;letter-spacing:1.2px}
+.home-secondary-v36 span{color:#e34b52;margin-left:8px;font-size:16px}
+.home-trust-v36{display:flex;gap:20px;flex-wrap:wrap;margin-top:52px;padding-top:19px;border-top:1px solid #ffffff18}
+.home-trust-v36 span{font-size:8px;color:#8e9099;font-weight:800;letter-spacing:1px}
+.home-trust-v36 b{color:#e34b52;margin-right:6px}
+.home-preview-v36{position:relative;padding:26px 18px 36px}
+.home-preview-glow-v36{position:absolute;inset:10% 2%;background:#b52d3b33;filter:blur(70px);border-radius:50%}
+.home-preview-panel-v36{position:relative;z-index:1;padding:22px;border:1px solid #44404a;background:linear-gradient(145deg,#1b1b22f2,#0d0e12f7);box-shadow:0 28px 90px #000b;transform:perspective(1200px) rotateY(-5deg) rotateX(2deg)}
+.home-preview-head-v36{display:flex;justify-content:space-between;gap:12px;align-items:center;padding-bottom:17px;border-bottom:1px solid #ffffff17;color:#d4d1d6;font-size:9px;font-weight:850;letter-spacing:1.2px}
+.home-preview-head-v36 span{display:flex;align-items:center;gap:9px}
+.home-preview-head-v36 b{color:#a4a0a9;font-size:8px}
+.home-preview-server-v36{display:flex;justify-content:space-between;align-items:end;gap:12px;padding:25px 0 22px}
+.home-preview-server-v36 small,.home-preview-metrics-v36 small{font-size:8px;color:#92909a;letter-spacing:1.3px;font-weight:800}
+.home-preview-server-v36 h2{font-size:27px;letter-spacing:1px;margin:7px 0 0;color:#f2edf0}
+.home-preview-server-v36 h2 span{color:#e34b52}
+.home-preview-state-v36{color:#e5a0a3;font-size:8px;font-weight:850;letter-spacing:1px;white-space:nowrap}
+.home-preview-state-v36 i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#d64a53;margin-right:6px}
+.home-preview-metrics-v36{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.home-preview-metrics-v36>div{padding:15px;background:#ffffff08;border:1px solid #ffffff12}
+.home-preview-metrics-v36 b{display:block;color:#f0e9ec;font-size:15px;margin:8px 0 5px}
+.home-preview-metrics-v36 span{color:#92909a;font-size:9px}
+.home-preview-activity-v36{margin-top:12px;padding:16px;background:#090a0e;border:1px solid #ffffff12}
+.home-preview-label-v36{display:flex;justify-content:space-between;gap:10px;color:#d7d1d6;font-size:8px;font-weight:850;letter-spacing:1px}
+.home-preview-label-v36 span{color:#77747e;font-size:7px}
+.home-bars-v36{height:70px;display:flex;align-items:end;gap:5px;margin-top:12px}
+.home-bars-v36 i{display:block;flex:1;height:var(--h,40%);background:linear-gradient(0deg,#8e252e,#e34b52);opacity:.78}
+.home-bars-v36 i:nth-child(3n){height:75%}.home-bars-v36 i:nth-child(4n){height:52%}.home-bars-v36 i:nth-child(5n){height:92%}.home-bars-v36 i:nth-child(7n){height:32%}
+.home-preview-footer-v36{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:16px;color:#a6a1aa;font-size:7px;font-weight:800;letter-spacing:.8px}
+.home-preview-stamp-v36{position:absolute;z-index:2;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:12px 15px;background:#e34b52;color:#fff;box-shadow:0 10px 30px #0008}
+.home-preview-stamp-v36 b{font-size:27px;letter-spacing:-2px}.home-preview-stamp-v36 span{font-size:8px;line-height:1.4;font-weight:850;letter-spacing:1px}
+#publicHome .public-strip{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:22px 0;border-top:1px solid #ffffff17;border-bottom:1px solid #ffffff17;color:#b7b2b9}
+#publicHome .public-strip>span{font-size:9px;color:#e34b52;font-weight:900;letter-spacing:1.5px}
+#publicHome .public-strip b{font-size:9px;letter-spacing:1.2px}
+#publicHome .public-strip i{color:#e34b52;font-style:normal}
+#publicHome .feature-section{padding:100px 0 90px}
+#publicHome .section-kicker{color:#e34b52;font-size:9px;font-weight:900;letter-spacing:2px}
+#publicHome .feature-section h2,#publicHome .private-section h2{font-size:clamp(32px,4vw,48px);line-height:1.08;letter-spacing:-2px;color:#f4f1f2;margin:16px 0}
+#publicHome .feature-section h2 em,#publicHome .private-section h2 em{color:#e34b52;font-style:normal}
+#publicHome .section-intro,#publicHome .private-section p{color:#a5a2ab;line-height:1.8;font-size:14px}
+#publicHome .feature-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:34px}
+#publicHome .feature-grid article{position:relative;min-height:225px;padding:23px 19px;background:linear-gradient(145deg,#18181f,#101115);border:1px solid #ffffff18;border-radius:6px}
+#publicHome .feature-icon{color:#e34b52;font-size:27px}
+#publicHome .feature-grid h3{color:#f0ebef;font-size:12px;letter-spacing:.8px;margin:22px 0 10px}
+#publicHome .feature-grid p{color:#9e9ba4;font-size:12px;line-height:1.7}
+#publicHome .feature-grid small{color:#e34b52;font-size:8px;font-weight:900;letter-spacing:1.1px}
+#publicHome .private-section{display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center;padding:50px 5%;background:linear-gradient(120deg,#191216,#111116);border:1px solid #ffffff18;border-radius:7px;margin-bottom:70px}
+#publicHome .private-section .primary-cta{display:inline-flex;margin-top:15px}
+#publicHome .privacy-list>div{display:flex;align-items:center;gap:15px;padding:17px 0;border-bottom:1px solid #ffffff18}
+#publicHome .privacy-list>div>b{color:#e34b52;font-size:12px}
+#publicHome .privacy-list strong{display:block;color:#f1edf0;font-size:13px}
+#publicHome .privacy-list small{display:block;color:#9e9ba4;font-size:11px;margin-top:5px}
+#publicHome .privacy-list i{margin-left:auto;color:#e34b52;font-style:normal}
+#publicHome .public-footer{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-top:1px solid #ffffff17}
+@media(max-width:900px){.home-hero-v36{grid-template-columns:1fr;gap:20px;padding:58px 0}.home-preview-v36{max-width:700px;width:100%;margin:0 auto}.home-copy-v36 h1{font-size:clamp(54px,10vw,78px)}#publicHome .feature-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){#publicHome{padding:0 20px 38px}#publicHome .public-nav{height:70px}.home-hero-v36{padding:54px 0 45px;min-height:0}.home-copy-v36 h1{font-size:clamp(49px,12vw,68px);letter-spacing:-3px}.home-lead-v36{font-size:14px}.home-trust-v36{gap:10px;margin-top:35px}.home-trust-v36 span{font-size:7px}.home-preview-v36{padding:20px 4px 32px}.home-preview-panel-v36{padding:15px;transform:none}.home-preview-server-v36{align-items:start;flex-direction:column}.home-preview-server-v36 h2{font-size:23px}.home-preview-metrics-v36{grid-template-columns:1fr 1fr}.home-preview-metrics-v36 span{font-size:8px}.home-preview-footer-v36{font-size:6px}.home-preview-stamp-v36{right:-3px}.#publicHome .public-strip{justify-content:center;flex-wrap:wrap}#publicHome .public-strip>span{width:100%;text-align:center}#publicHome .public-strip i{display:none}#publicHome .public-strip b{font-size:8px}#publicHome .feature-section{padding:65px 0}#publicHome .feature-grid{grid-template-columns:1fr 1fr;gap:8px}#publicHome .feature-grid article{padding:15px;min-height:220px}#publicHome .private-section{grid-template-columns:1fr;padding:30px 20px;gap:22px;margin-bottom:45px}#publicHome .public-footer{gap:12px;flex-wrap:wrap}#publicHome .public-footer>span{order:3;width:100%}#publicHome .public-login{font-size:9px;padding:10px 11px}}
+@media(max-width:370px){.home-copy-v36 h1{font-size:46px}#publicHome .feature-grid{grid-template-columns:1fr}}
 </style></head><body class="booting">
 <main id="publicHome" hidden>
   <header class="public-nav"><a class="public-brand" href="/"><img src="logo.png" alt=""> <span>AUTHENTIC<span>Z</span></span></a><nav><a href="#features">Features</a><a href="#how">How it works</a><a href="#platform">Platform</a></nav><a class="public-login" href="/api/auth/login">Log in with Discord <span>↗</span></a></header>
-  <section class="public-hero">
-    <div class="hero-copy"><div class="eyebrow"><i></i> THE DAYZ SERVER CONTROL PLATFORM</div><h1>YOUR SERVER.<br><em>YOUR RULES.</em></h1><p>One command centre for your DayZ server. Connect Discord, link your server and bring your community, activity and tools together.</p><div class="hero-actions"><a class="primary-cta" href="/api/auth/login"> <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.7 5.3a19 19 0 0 0-4.7-1.5l-.6 1.2a17 17 0 0 0-4.8 0L9 3.8a19 19 0 0 0-4.7 1.5C1.3 9.6.5 13.8.9 18a19 19 0 0 0 5.8 2.9l1.2-2a12 12 0 0 1-1.9-.9l.5-.4a13.5 13.5 0 0 0 11 0l.5.4a12 12 0 0 1-1.9.9l1.2 2a19 19 0 0 0 5.8-2.9c.5-4.9-.8-9-3.4-12.7ZM8.5 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg> Continue with Discord</a><a class="secondary-cta" href="#features">Explore the platform <span>↓</span></a></div><div class="hero-proof"><span><b>01</b> CONNECT DISCORD</span><span><b>02</b> ADD YOUR SERVER</span><span><b>03</b> TAKE CONTROL</span></div></div>
-    <div class="hero-visual"><div class="visual-glow"></div><div class="visual-frame"><div class="visual-top"><span><i></i> SERVER OVERVIEW</span><span class="visual-tag">PREVIEW</span></div><div class="visual-title">CHERNARUS <small>COMMUNITY SERVER</small></div><div class="visual-stats"><div><small>PLAYERS ONLINE</small><b>— / —</b></div><div><small>SERVER STATUS</small><b class="red-text">CONNECT</b></div><div><small>NEXT RESTART</small><b>—:—:—</b></div></div><div class="visual-chart"><div class="chart-label">PLAYER ACTIVITY <span>LIVE DATA AFTER CONNECTION</span></div><div class="chart-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="visual-modules"><span>◉ PLAYER TRACKING</span><span>✕ KILLFEED</span><span>⌖ HEATMAP</span><span>◎ SERVER TOOLS</span></div></div><div class="visual-stamp">BUILT FOR<br><b>DAYZ</b></div></div>
+  <section class="home-hero-v36">
+    <div class="home-copy-v36">
+      <div class="home-kicker-v36"><i></i> BUILT FOR DAYZ COMMUNITIES</div>
+      <h1>YOUR WORLD.<br><em>UNDER CONTROL.</em></h1>
+      <p class="home-lead-v36">The command centre for your DayZ server. Bring player activity, community tools and Discord automation together in one place.</p>
+      <div class="home-actions-v36">
+        <a class="home-primary-v36" href="/api/auth/login"><span class="discord-mark-v36">◈</span> CONNECT WITH DISCORD <b>↗</b></a>
+        <a class="home-secondary-v36" href="#features">EXPLORE THE TOOLS <span>↓</span></a>
+      </div>
+      <div class="home-trust-v36"><span><b>01</b> CONNECT YOUR COMMUNITY</span><span><b>02</b> LINK YOUR SERVER</span><span><b>03</b> RUN YOUR WORLD</span></div>
+    </div>
+    <div class="home-preview-v36" aria-label="Illustrative preview of the AuthenticZ server dashboard">
+      <div class="home-preview-glow-v36"></div>
+      <div class="home-preview-panel-v36">
+        <div class="home-preview-head-v36"><span><i></i> AUTHENTICZ / COMMAND CENTRE</span><b>PLATFORM PREVIEW</b></div>
+        <div class="home-preview-server-v36"><div><small>SERVER WORKSPACE</small><h2>CHERNARUS <span>PLUS</span></h2></div><div class="home-preview-state-v36"><i></i> READY TO CONNECT</div></div>
+        <div class="home-preview-metrics-v36">
+          <div><small>PLAYER ACTIVITY</small><b>LIVE FEEDS</b><span>Online list · Killfeed · Hitfeed</span></div>
+          <div><small>COMMUNITY TOOLS</small><b>ALL TOGETHER</b><span>Factions · Trader · Bounties</span></div>
+        </div>
+        <div class="home-preview-activity-v36"><div class="home-preview-label-v36">YOUR SERVER AT A GLANCE <span>DATA AFTER CONNECTION</span></div><div class="home-bars-v36"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="home-preview-footer-v36"><span>◉ PLAYER INTELLIGENCE</span><span>⌘ DISCORD AUTOMATION</span><span>⌖ SERVER CONTROL</span></div>
+      </div>
+      <div class="home-preview-stamp-v36"><b>AZ</b><span>THE DAYZ<br>CONTROL PLATFORM</span></div>
+    </div>
   </section>
   <section class="public-strip"><span>ONE PLATFORM</span><b>PLAYER ACTIVITY</b><i>✦</i><b>SERVER TOOLS</b><i>✦</i><b>DISCORD INTEGRATION</b><i>✦</i><b>YOUR COMMUNITY</b></section>
   <section class="feature-section" id="features"><div class="section-kicker">THE CONTROL ROOM</div><h2>EVERYTHING YOUR SERVER NEEDS.<br><em>NOTHING YOU DON'T.</em></h2><p class="section-intro">Your tools live inside your private workspace. Your server data stays yours.</p><div class="feature-grid">
