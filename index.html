@@ -888,7 +888,7 @@ function dashboardOverview(){
  const now=new Date(),nowSec=now.getUTCHours()*3600+now.getUTCMinutes()*60+now.getUTCSeconds();
  const bins=Array.from({length:12},()=>({k:0,h:0}));
  for(const [list,key] of [[kills,"k"],[hits,"h"]]) for(const item of list){
-  const m=/^(\\d{2}):(\\d{2}):(\\d{2})$/.exec(item.t||"");if(!m)continue;
+  const m=/^(\d{2}):(\d{2}):(\d{2})$/.exec(item.t||"");if(!m)continue;
   const sec=+m[1]*3600+ +m[2]*60+ +m[3],diff=(nowSec-sec+86400)%86400;
   if(diff<43200){const ix=11-Math.floor(diff/3600);bins[ix][key]++}
  }
