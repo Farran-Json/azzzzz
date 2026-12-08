@@ -307,6 +307,92 @@ body{background:#080a0d;color:#f2f3f5}body.booting #app,body.booting #publicHome
  .dash-tools{gap:8px}.dash-tool{padding:11px 9px;gap:8px}.dash-tool-icon{width:31px;height:31px}
  .dash-chart{padding:13px}.dash-chart svg{height:125px}
 }
+
+/* V38 marketplace redesign + desktop navigation clearance */
+#app{padding:0 34px 70px 210px}
+#grid,#err{margin-left:0}
+#nav{width:154px;max-width:154px}
+.market-shell{overflow:hidden;border-color:#343b43!important;background:linear-gradient(145deg,#151b21,#0c1116)!important}
+.market-shell>.market-top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px 26px 20px;background:radial-gradient(ellipse at 85% 20%,#a83a4028,transparent 48%),linear-gradient(110deg,#1a2026,#11161b);border-bottom:1px solid #ffffff12}
+.market-kicker,.market-overline{display:block;color:#e66c70;font-size:9px;font-weight:850;letter-spacing:2px}
+.market-kicker{display:flex;align-items:center;gap:8px}
+.market-kicker i,.market-live i{width:6px;height:6px;border-radius:50%;background:#6bd69a;box-shadow:0 0 10px #6bd69a;display:inline-block}
+.market-top h2{font-size:25px!important;letter-spacing:1px;margin:8px 0 4px!important;color:#f4f5f6}
+.market-top h2 span{color:#e56b6f}
+.market-top p{font-size:11px;color:#929da7;margin:0}
+.market-emblem{width:58px;height:58px;display:grid;place-items:center;position:relative;border:1px solid #71363a;border-radius:15px;background:linear-gradient(145deg,#3a2024,#17191d);font-size:20px;font-weight:950;letter-spacing:-2px;color:#fff}
+.market-emblem span{position:absolute;right:7px;top:5px;color:#e66c70;font-size:12px}
+.market-body{padding:0!important}
+.market-nav{display:flex;justify-content:space-between;align-items:center;padding:11px 26px;border-bottom:1px solid #ffffff0d;color:#9ba5ad;font-size:9px;letter-spacing:1.6px;font-weight:850}
+.market-nav b{color:#68747e;font-size:8px;letter-spacing:1.2px}
+.market-welcome{min-height:230px;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:28px 28px 22px;background:radial-gradient(ellipse at 78% 50%,#a83a4024,transparent 40%),linear-gradient(110deg,#171e24,#12171c)}
+.market-welcome-copy{max-width:510px}
+.market-welcome h3,.market-subhead h3{font-size:28px;line-height:1.04;letter-spacing:-1px;margin:10px 0;color:#f3f4f5}
+.market-welcome h3 em{font-style:normal;color:#ed7779}
+.market-welcome p,.market-subhead p{max-width:490px;color:#9ba5ad;font-size:11px;line-height:1.7;margin:0}
+.market-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.market-pills span{padding:7px 10px;border:1px solid #343e46;border-radius:5px;background:#0c1217;color:#aab3ba;font-size:9px}
+.market-art{width:180px;height:150px;flex:none;position:relative;display:grid;place-items:center;border:1px solid #ffffff12;border-radius:18px;background:linear-gradient(145deg,#24282d,#11161b);box-shadow:0 18px 40px #0005;overflow:hidden}
+.market-art-ring{position:absolute;width:116px;height:116px;border:1px solid #e45c604c;border-radius:50%;box-shadow:0 0 0 15px #e45c6009,0 0 0 30px #e45c6006}
+.market-art-gun{position:relative;font-size:64px;color:#e87578;text-shadow:0 8px 28px #e3424240;transform:rotate(-18deg)}
+.market-art small{position:absolute;bottom:12px;right:13px;text-align:right;color:#8d989f;font-size:7px;letter-spacing:1.6px;line-height:1.5}
+.market-section-head{display:flex;align-items:end;justify-content:space-between;padding:25px 28px 12px}
+.market-section-head h3{margin:5px 0 0;font-size:17px;color:#f0f2f3}
+.market-live{display:flex;align-items:center;gap:7px;color:#8acda2;font-size:8px;font-weight:850;letter-spacing:1px}
+.market-action-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 28px 22px}
+.market-action{min-width:0;min-height:164px;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:15px;padding:17px;text-align:left;border:1px solid #343e47;border-radius:11px;background:linear-gradient(145deg,#1b2229,#11171c);color:#f2f3f4;cursor:pointer;overflow:hidden;transition:transform .18s,border-color .18s,background .18s}
+.market-action:after{content:"";position:absolute;width:130px;height:130px;right:-46px;top:-48px;border:1px solid #ffffff0b;border-radius:50%;box-shadow:0 0 0 15px #ffffff05,0 0 0 30px #ffffff03}
+.market-action:hover{transform:translateY(-3px);border-color:#a64b50;background:linear-gradient(145deg,#262027,#13191e)}
+.market-action-icon{width:35px;height:35px;display:grid;place-items:center;border:1px solid #74383d;border-radius:9px;background:#3b2025;color:#f18a8d;font-size:18px;font-weight:850}
+.market-sell .market-action-icon{border-color:#416a55;background:#172b21;color:#82d5a2}
+.market-events .market-action-icon{border-color:#675637;background:#2b2518;color:#e9c47b}
+.market-action-copy{display:flex;flex-direction:column;gap:4px}
+.market-action-copy small{font-size:8px;letter-spacing:1.4px;color:#84919a;font-weight:850}
+.market-action-copy b{font-size:16px}
+.market-action-copy em{font-style:normal;color:#8d99a2;font-size:9px;line-height:1.5}
+.market-action-foot{display:flex;align-items:center;gap:6px;margin-top:auto;color:#8c969e}
+.market-action-foot b{font-size:12px;color:#e5e8ea}
+.market-action-foot small{font-size:8px}
+.market-action-foot strong{margin-left:auto;color:#e87578;font-size:17px}
+.market-footer-note{display:flex;align-items:center;gap:12px;margin:0 28px 24px;padding:13px 15px;border:1px solid #3b3630;border-radius:8px;background:linear-gradient(100deg,#242018,#15191c)}
+.market-footer-note>span{color:#e7bd76;font-size:19px}
+.market-footer-note p{display:flex;flex-direction:column;gap:3px;margin:0}
+.market-footer-note b{font-size:10px;color:#e6d7b7}
+.market-footer-note small{font-size:9px;color:#99958a;line-height:1.5}
+.tr-back{margin:18px 26px 0!important;padding:8px 12px!important;border-radius:6px!important;background:#1b2228!important;border:1px solid #3a454d!important;color:#d6dde1!important}
+.market-subhead{padding:23px 26px 16px}
+.market-subhead h3{font-size:24px;margin:7px 0}
+.market-catalog-toolbar{display:flex;align-items:center;gap:12px;padding:0 26px 16px}
+.market-mode-tag{flex:none;padding:8px 11px;border-radius:5px;font-size:8px;font-weight:900;letter-spacing:1px}
+.market-mode-tag.buy{color:#f19a9c;background:#3b2025;border:1px solid #713a3e}
+.market-mode-tag.sell{color:#8cdbac;background:#193024;border:1px solid #355b45}
+.market-search-wrap{flex:1;display:flex;align-items:center;gap:9px;min-width:0;padding:0 11px;border:1px solid #35414a;border-radius:6px;background:#0d1318;color:#7e8a93}
+.market-search-wrap>span{font-size:20px}
+.market-search-wrap .inp{width:100%;min-width:0;margin:0!important;padding:10px 0!important;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#eef0f2;font-size:11px}
+.market-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 26px 25px}
+.market-category{display:flex;align-items:center;gap:11px;min-width:0;min-height:76px;padding:12px;text-align:left;border:1px solid #303b44;border-radius:8px;background:linear-gradient(145deg,#1b2228,#11171c);color:#eef0f2;cursor:pointer;transition:.18s ease}
+.market-category:hover{transform:translateY(-2px);border-color:#a64b50;background:#241c20}
+.market-category-icon{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:8px;background:#352126;color:#f18a8d;font-size:18px}
+.market-category-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.market-category-copy b{font-size:10px;line-height:1.35;overflow-wrap:anywhere}
+.market-category-copy small{font-size:8px;color:#87939c}
+.market-category-arrow{margin-left:auto;color:#e87578;font-size:16px}
+.market-list-head{display:flex;justify-content:space-between;padding:9px 14px;border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12;color:#78858e;font-size:8px;letter-spacing:1.3px;font-weight:850}
+.market-item-list{padding:0 14px 10px}
+.market-item{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:11px;padding:12px 4px;border-bottom:1px solid #ffffff0c}
+.market-item-icon{width:28px;height:28px;display:grid;place-items:center;border-radius:6px;background:#242b31;color:#e17a7d;font-size:13px}
+.market-item-name{display:flex;flex-direction:column;gap:4px;min-width:0}
+.market-item-name b{font-size:11px;color:#e7eaec}
+.market-item-name small{font-size:9px;color:#87939c;line-height:1.45}
+.market-item-price{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.market-item-price small{font-size:7px;letter-spacing:1px;color:#7e8991}
+.market-item-price b{font-size:13px;color:#f0a1a3;font-variant-numeric:tabular-nums}
+.market-item-price.sell b{color:#8cdbac}
+.market-list-foot{padding:12px 16px 18px;color:#77838c;font-size:9px;line-height:1.5}
+@media(max-width:1100px){#app{padding:0 18px 95px}#nav{left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom) + 8px);transform:translateX(-50%);width:calc(100% - 28px);max-width:600px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex-direction:initial}#nav button{flex-direction:column;justify-content:center;gap:5px;padding:8px 2px}#nav button svg{width:21px;height:21px}#nav .lb{font-size:9px}#nav button.on:after{left:18%;right:18%;top:auto;bottom:0;width:auto;height:3px}#err,#grid{margin-left:0}}
+@media(max-width:760px){.market-shell>.market-top{padding:18px}.market-top h2{font-size:20px!important}.market-nav{padding:10px 18px}.market-welcome{padding:22px 18px;min-height:190px}.market-art{width:112px;height:120px}.market-art-gun{font-size:48px}.market-section-head{padding:22px 18px 11px}.market-action-grid{grid-template-columns:1fr;padding:0 18px 18px}.market-action{min-height:124px}.market-footer-note{margin:0 18px 18px}.market-subhead{padding:20px 18px 14px}.market-catalog-toolbar{padding:0 18px 14px;flex-wrap:wrap}.market-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 18px 20px}.tr-back{margin-left:18px!important}}
+@media(max-width:480px){.market-welcome{align-items:flex-start}.market-art{width:82px;height:96px;opacity:.85}.market-art-gun{font-size:36px}.market-welcome h3{font-size:25px}.market-category-grid{grid-template-columns:1fr}.market-action-copy b{font-size:15px}.market-nav b{display:none}.market-item{gap:8px}.market-item-name b{font-size:10px}}
+
 </style></head><body class="booting">
 <main id="publicHome" hidden>
   <header class="public-nav"><a class="public-brand" href="/"><img src="logo.png" alt=""> <span>AUTHENTIC<span>Z</span></span></a><nav><a href="#features">Features</a><a href="#how">How it works</a><a href="#platform">Platform</a></nav><a class="public-login" href="/api/auth/login">Log in with Discord <span>↗</span></a></header>
@@ -633,14 +719,42 @@ async function wireAdminWorldEvents(){
 function traderPage(){
  const groups=traderMode&&traderMode!=="world"?traderGroups(traderMode):[];
  const selected=traderCategory?groups.find(g=>g.key===traderCategory):null;
- const back=traderMode?(traderCategory?`<button class="btn tr-back" id="trBack">← Back to categories</button>`:`<button class="btn tr-back" id="trBack">← Back to Buy / Sell / World Events</button>`):'';
- const header=`<section class="box trader-shell" style="--ac:var(--pur);--ac2:#b35cff2b"><header>${IC.coin}<h2>Trader</h2></header><div class="bd trader-body">`;
- const close=`</div></section>`;
- if(!traderMode)return header+`<div class="note">Choose what you want to do at the trader.</div><div class="tr-choice-grid"><button class="tr-choice" id="trChooseBuy"><span class="tr-choice-icon">🛒</span><b>BUY ITEMS</b><small>Browse trader stock</small></button><button class="tr-choice" id="trChooseSell"><span class="tr-choice-icon">💷</span><b>SELL ITEMS</b><small>Sell loot for £</small></button><button class="tr-choice" id="trChooseWorld"><span class="tr-choice-icon">🌍</span><b>WORLD EVENTS</b><small>Loot airdrops, zombie hordes and gas airdrops</small></button></div>`+close;
- if(traderMode==="world")return header+back+worldEventsPage()+close;
- if(!traderCategory)return header+back+`<h3 class="tr-heading">${traderMode==='buy'?'🛒 Buy Categories':'💷 Sell Categories'}</h3><input class="inp" id="trCategorySearch" placeholder="🔎 Search categories…"><div id="trCategories" class="tr-category-list">${groups.map(g=>`<button class="btn trcat tr-category" data-cat="${esc(g.key)}" data-label="${esc(g.label.toLowerCase())}">${esc(g.label)}<span>›</span></button>`).join('')}</div>`+close;
- if(!selected)return header+back+`<div class="empty">Category not found.</div>`+close;
- return header+back+`<h3 class="tr-heading">${esc(selected.label)}</h3><div class="note">${traderMode==='buy'?'Items available to purchase':'Items we buy from players'}. Search within this category.</div><input class="inp" id="trSearch" placeholder="🔎 Search items or DayZ type/classname…"><div id="trNoResults" class="empty" style="display:none"><b>No matching items</b>Try a shorter search or another item name.</div><div id="trItems">${selected.items.filter(x=>Array.isArray(x)&&typeof x[0]==='string').map(x=>`<div class="r trrow tr-row" data-search="${esc((x[0]+" "+selected.key+" "+(x[2]||"")+" "+(TYPE_SEARCH_ALIASES[x[0]]||"")).toLowerCase())}" style="grid-template-columns:minmax(0,1fr) auto"><span class="n">${esc(x[0])}${x[2]?`<small class="t" style="display:block;text-align:left;white-space:normal">${esc(x[2])}</small>`:''}</span><b class="${traderMode==='sell'?'g':'cnt'}">${traderMode==='sell'?'We pay ':'Price '}£${num(x[1])}</b></div>`).join('')}</div>`+close;
+ const back=traderMode?(traderCategory?`<button class="btn tr-back" id="trBack">← All categories</button>`:`<button class="btn tr-back" id="trBack">← Marketplace</button>`):'';
+ const shellOpen=`<section class="box trader-shell market-shell"><div class="market-top"><div><div class="market-kicker"><i></i> CHERNARUS ECONOMY / PLAYER MARKET</div><h2>THE TRADER <span>EXCHANGE</span></h2><p>Gear up, trade your haul and order community events.</p></div><div class="market-emblem">AZ<span>✦</span></div></div><div class="bd trader-body">`;
+ const shellClose=`</div></section>`;
+ const marketNav=`<div class="market-nav"><span>MARKETPLACE</span><b>SAFE • SIMPLE • COMMUNITY RUN</b></div>`;
+ if(!traderMode){
+  const buyGroups=traderGroups("buy");
+  const sellGroups=traderGroups("sell");
+  const totalStock=buyGroups.reduce((n,g)=>n+g.items.length,0);
+  const totalBuyback=sellGroups.reduce((n,g)=>n+g.items.length,0);
+  return shellOpen+marketNav+`
+   <section class="market-welcome"><div class="market-welcome-copy"><span class="market-overline">WELCOME TO THE SAFE ZONE</span><h3>What are you<br><em>looking for?</em></h3><p>Browse the shelves, turn your loot into cash or place an order for a world event.</p><div class="market-pills"><span>◈ ${buyGroups.length} buy categories</span><span>↗ ${sellGroups.length} sell categories</span></div></div><div class="market-art" aria-hidden="true"><div class="market-art-ring"></div><div class="market-art-gun">⚒</div><small>CHERNARUS<br>TRADING POST</small></div></section>
+   <div class="market-section-head"><div><span class="market-overline">CHOOSE YOUR COUNTER</span><h3>Trade & services</h3></div><span class="market-live"><i></i> MARKET OPEN</span></div>
+   <div class="market-action-grid">
+    <button class="market-action market-buy" id="trChooseBuy"><span class="market-action-icon">▣</span><span class="market-action-copy"><small>THE STORE</small><b>Buy supplies</b><em>Weapons, gear, building kits & more</em></span><span class="market-action-foot"><b>${totalStock}</b><small>listed items</small><strong>↗</strong></span></button>
+    <button class="market-action market-sell" id="trChooseSell"><span class="market-action-icon">£</span><span class="market-action-copy"><small>THE BUY-BACK DESK</small><b>Sell your loot</b><em>Exchange valuable finds for wallet cash</em></span><span class="market-action-foot"><b>${totalBuyback}</b><small>buy-back rates</small><strong>↗</strong></span></button>
+    <button class="market-action market-events" id="trChooseWorld"><span class="market-action-icon">✦</span><span class="market-action-copy"><small>COMMUNITY SERVICES</small><b>World events</b><em>Loot drops, hordes and gas events</em></span><span class="market-action-foot"><b>03</b><small>event types</small><strong>↗</strong></span></button>
+   </div>
+   <div class="market-footer-note"><span>◈</span><p><b>Trade smart. Survive longer.</b><small>Prices are shown in your AuthenticZ wallet currency. Check item notes for bundle details and limits.</small></p></div>`+shellClose;
+ }
+ if(traderMode==="world")return shellOpen+marketNav+back+`<div class="market-subhead"><span class="market-overline">COMMUNITY SERVICES</span><h3>World events</h3><p>Order an event for your community. All requests are reviewed by a server admin before deployment.</p></div>`+worldEventsPage()+shellClose;
+ if(!traderCategory){
+  const isBuy=traderMode==="buy";
+  return shellOpen+marketNav+back+`
+   <div class="market-subhead"><span class="market-overline">${isBuy?"THE STORE":"BUY-BACK DESK"}</span><h3>${isBuy?"Browse the shelves":"What have you found?"}</h3><p>${isBuy?"Choose a department to explore available stock and wallet prices.":"Choose a department to see what the trader will pay for your loot."}</p></div>
+   <div class="market-catalog-toolbar"><div class="market-mode-tag ${isBuy?"buy":"sell"}">${isBuy?"▣ BUY STOCK":"£ SELL LOOT"}</div><label class="market-search-wrap"><span>⌕</span><input class="inp" id="trCategorySearch" placeholder="Search departments…"></label></div>
+   <div id="trCategories" class="market-category-grid">${groups.map((g,i)=>{const icon=(g.label.match(/^\p{Extended_Pictographic}/u)||["◈"])[0];return `<button class="market-category" data-cat="${esc(g.key)}" data-label="${esc(g.label.toLowerCase())}"><span class="market-category-icon">${icon}</span><span class="market-category-copy"><b>${esc(g.label.replace(/^\p{Extended_Pictographic}\s*/u,""))}</b><small>${g.items.length} listings</small></span><span class="market-category-arrow">↗</span></button>`}).join("")}</div>`+shellClose;
+ }
+ if(!selected)return shellOpen+marketNav+back+`<div class="empty">Category not found.</div>`+shellClose;
+ const isBuy=traderMode==="buy";
+ return shellOpen+marketNav+back+`
+  <div class="market-subhead"><span class="market-overline">${isBuy?"THE STORE / DEPARTMENT":"BUY-BACK DESK / DEPARTMENT"}</span><h3>${esc(selected.label)}</h3><p>${isBuy?"Available stock and wallet prices.":"Current rates paid for player-supplied items."}</p></div>
+  <div class="market-catalog-toolbar"><div class="market-mode-tag ${isBuy?"buy":"sell"}">${isBuy?"▣ BUY STOCK":"£ SELL LOOT"}</div><label class="market-search-wrap"><span>⌕</span><input class="inp" id="trSearch" placeholder="Search items or DayZ type/classname…"></label></div>
+  <div class="market-list-head"><span>ITEM / DESCRIPTION</span><span>${isBuy?"WALLET PRICE":"WE PAY"}</span></div>
+  <div id="trNoResults" class="empty" style="display:none"><b>No matching items</b>Try a shorter search or another item name.</div>
+  <div id="trItems" class="market-item-list">${selected.items.filter(x=>Array.isArray(x)&&typeof x[0]==="string").map(x=>`<div class="market-item trrow" data-search="${esc((x[0]+" "+selected.key+" "+(x[2]||"")+" "+(TYPE_SEARCH_ALIASES[x[0]]||"")).toLowerCase())}"><span class="market-item-icon">${isBuy?"▣":"↗"}</span><span class="market-item-name"><b>${esc(x[0])}</b>${x[2]?`<small>${esc(x[2])}</small>`:""}</span><span class="market-item-price ${isBuy?"buy":"sell"}"><small>${isBuy?"PRICE":"WE PAY"}</small><b>£${num(x[1])}</b></span></div>`).join("")}</div>
+  <div class="market-list-foot">Prices are displayed in wallet currency. Item availability and fulfilment are managed by your server team.</div>`+shellClose;
 }
 function wireTraderPage(){
  document.getElementById('trChooseBuy')?.addEventListener('click',()=>{traderMode='buy';traderCategory=null;renderSpecialPage()});
