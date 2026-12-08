@@ -213,6 +213,100 @@ body{background:#080a0d;color:#f2f3f5}body.booting #app,body.booting #publicHome
 @media(max-width:900px){.home-hero-v36{grid-template-columns:1fr;gap:20px;padding:58px 0}.home-preview-v36{max-width:700px;width:100%;margin:0 auto}.home-copy-v36 h1{font-size:clamp(54px,10vw,78px)}#publicHome .feature-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:650px){#publicHome{padding:0 20px 38px}#publicHome .public-nav{height:70px}.home-hero-v36{padding:54px 0 45px;min-height:0}.home-copy-v36 h1{font-size:clamp(49px,12vw,68px);letter-spacing:-3px}.home-lead-v36{font-size:14px}.home-trust-v36{gap:10px;margin-top:35px}.home-trust-v36 span{font-size:7px}.home-preview-v36{padding:20px 4px 32px}.home-preview-panel-v36{padding:15px;transform:none}.home-preview-server-v36{align-items:start;flex-direction:column}.home-preview-server-v36 h2{font-size:23px}.home-preview-metrics-v36{grid-template-columns:1fr 1fr}.home-preview-metrics-v36 span{font-size:8px}.home-preview-footer-v36{font-size:6px}.home-preview-stamp-v36{right:-3px}#publicHome .public-strip{justify-content:center;flex-wrap:wrap}#publicHome .public-strip>span{width:100%;text-align:center}#publicHome .public-strip i{display:none}#publicHome .public-strip b{font-size:8px}#publicHome .feature-section{padding:65px 0}#publicHome .feature-grid{grid-template-columns:1fr 1fr;gap:8px}#publicHome .feature-grid article{padding:15px;min-height:220px}#publicHome .private-section{grid-template-columns:1fr;padding:30px 20px;gap:22px;margin-bottom:45px}#publicHome .public-footer{gap:12px;flex-wrap:wrap}#publicHome .public-footer>span{order:3;width:100%}#publicHome .public-login{font-size:9px;padding:10px 11px}}
 @media(max-width:370px){.home-copy-v36 h1{font-size:46px}#publicHome .feature-grid{grid-template-columns:1fr}}
+
+/* v37 PLAYER COMMAND CENTRE — visual-only dashboard rebuild */
+#app{max-width:1500px;margin:0 auto;padding:0 34px 70px}
+.workspace-topbar{height:78px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid #ffffff12;margin-bottom:26px}
+.workspace-brand{font-size:17px;letter-spacing:1.8px}.workspace-brand img{width:38px;height:38px}
+.workspace-brand small{display:block;color:#7f8995;font-size:9px;letter-spacing:2px;margin-top:3px}
+.workspace-context{display:flex;flex-direction:column;gap:3px;align-items:center}
+.context-label{font-size:9px;letter-spacing:2px;color:#7d8792;font-weight:800}
+.workspace-context>b{font-size:15px;letter-spacing:.2px}
+.workspace-status{font-size:10px;color:#8e9aa5}.workspace-status i{width:6px;height:6px;background:#67d49a;box-shadow:0 0 10px #67d49a}
+.workspace-user{display:flex;align-items:center;gap:16px;color:#cbd1d8;font-size:12px}
+.workspace-user a{color:#e9a1a1;text-decoration:none;border:1px solid #e3424238;padding:9px 12px;border-radius:7px;font-size:10px;font-weight:800;letter-spacing:1px}
+#app>.hero,#app>.donation{display:none!important}
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 20px;position:relative}
+#stats .stat{min-height:112px;text-align:left;padding:17px 18px;border-radius:13px;background:linear-gradient(145deg,#171c22,#101419);border:1px solid #2b333c;box-shadow:0 12px 32px #0003}
+#stats .stat>svg{width:23px;height:23px;margin:0 0 10px;color:#e65a5a}
+#stats .stat .v{font-size:27px;font-weight:850;letter-spacing:-1px;color:#f5f6f7}
+#stats .stat .k{font-size:10px;text-transform:uppercase;letter-spacing:1.6px;color:#9ba5af}
+#stats .stat .sm{font-size:10px;color:#7f8994}
+#stats .stat.pl:after{left:18px;right:18px;width:auto;background:linear-gradient(90deg,#b72f35,#f06a60)}
+#stats .stat.rs>svg{color:#e5a15a}
+#stats .stat.metric-kills>svg{color:#e45b5b}#stats .stat.metric-hits>svg{color:#67d49a}
+#nav{position:fixed;z-index:60;left:max(18px,calc((100vw - 1500px)/2 + 18px));top:112px;bottom:auto;transform:none;width:142px;max-width:142px;display:flex;flex-direction:column;gap:5px;padding:9px;border-radius:13px;background:#10151a;border:1px solid #29313a;box-shadow:0 15px 45px #0005}
+#nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 10px;border-radius:8px;font-size:12px;color:#9ba5af}
+#nav button svg{width:19px;height:19px;flex:none}
+#nav .lb{font-size:11px;letter-spacing:.2px}
+#nav button.on{color:#fff;background:linear-gradient(90deg,#382024,#1a171b)}
+#nav button.on:after{left:0;right:auto;top:20%;bottom:20%;height:auto;width:3px;background:#e34242;box-shadow:0 0 12px #e34242}
+#err,#grid{margin-left:170px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:0}
+#grid>.dash-welcome,#grid>.dash-section-title,#grid>.dash-tools,#grid>.dash-link-row{grid-column:1/-1}
+.dash-welcome{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:10px 2px 14px}
+.dash-kicker{font-size:9px;font-weight:850;letter-spacing:2.4px;color:#e45a5a}
+.dash-welcome h1{font-size:30px;letter-spacing:-1.2px;margin:7px 0 5px;color:#f4f5f6}
+.dash-welcome p{margin:0;color:#8e99a4;font-size:12px}
+.dash-live{display:flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid #31513e;border-radius:8px;background:#102018;color:#8be0a8;font-size:10px;font-weight:850;letter-spacing:1.4px}
+.dash-live.offline{border-color:#553137;background:#211317;color:#f08b91}
+.dash-live i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}
+.dash-section-title{display:flex;align-items:end;justify-content:space-between;padding:5px 2px 0;margin-top:4px}
+.dash-section-title h2{font-size:15px;margin:0;color:#edf0f2;letter-spacing:.2px}
+.dash-section-title span{font-size:9px;color:#77828d;letter-spacing:1.4px;text-transform:uppercase}
+.dash-chart{--ac:#e34242;--ac2:#e3424222;border:1px solid #2b333c;border-radius:13px;background:linear-gradient(145deg,#151a20,#0e1216);padding:17px 18px;min-width:0}
+.dash-chart-head{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.dash-chart-head h3{font-size:14px;margin:0 0 4px}
+.dash-chart-head p{font-size:10px;color:#89939e;margin:0}
+.dash-chart-total{font-size:23px;font-weight:850;color:#f2f4f5}
+.dash-chart svg{width:100%;height:145px;margin-top:12px;overflow:visible}
+.dash-chart .chart-grid{stroke:#ffffff10;stroke-width:1}
+.dash-chart .chart-bar{fill:#d94b50;opacity:.82}
+.dash-chart .chart-bar.hit{fill:#67b98c}
+.dash-chart-labels{display:flex;justify-content:space-between;color:#77828d;font-size:9px;letter-spacing:.5px}
+.dash-mini-stats{display:flex;gap:18px;margin-top:8px;color:#9ca6af;font-size:10px}
+.dash-mini-stats b{color:#f1f2f3;font-size:12px;margin-left:4px}
+.dash-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dash-tool{display:flex;align-items:center;gap:12px;text-align:left;min-width:0;padding:15px;border-radius:11px;border:1px solid #303943;background:linear-gradient(145deg,#171d23,#101419);color:#f2f4f5;cursor:pointer;transition:.18s ease}
+.dash-tool:hover{transform:translateY(-2px);border-color:#a33b40;background:#21191d}
+.dash-tool-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:9px;background:#3a2024;color:#f08080;font-size:18px}
+.dash-tool b{display:block;font-size:12px}.dash-tool small{display:block;color:#84909b;font-size:9px;margin-top:4px;line-height:1.35}
+#grid .box{border-radius:13px;border:1px solid #2b333c;background:linear-gradient(145deg,#151a20,#0e1216) padding-box}
+#grid .box>header{background:linear-gradient(90deg,#e3424217,transparent 85%);padding:13px 16px;border-bottom:1px solid #ffffff10}
+#grid .box>header>svg{width:22px;height:22px;color:#e76a6a}
+#grid .box h2{font-size:14px;font-weight:750;letter-spacing:.2px}
+#grid .bd{padding:6px 16px 12px}
+#grid .r{font-size:12px;padding:11px 0}
+#grid .t{font-size:10px}
+#grid .empty{font-size:11px;padding:22px 8px}
+#grid .btn{border-radius:8px;background:#351d21;border-color:#76343a;color:#ffd9d9;font-size:12px}
+#grid .section-links button{border-radius:9px;background:#171d23;border-color:#303943;font-size:12px}
+#grid .section-links small{font-size:9px}
+@media(max-width:900px){
+ #app{padding:0 18px 95px}
+ #nav{left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom) + 8px);transform:translateX(-50%);width:calc(100% - 28px);max-width:600px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex-direction:initial}
+ #nav button{flex-direction:column;justify-content:center;gap:5px;padding:8px 2px}
+ #nav button svg{width:21px;height:21px}
+ #nav .lb{font-size:9px}
+ #nav button.on:after{left:18%;right:18%;top:auto;bottom:0;width:auto;height:3px}
+ #err,#grid{margin-left:0}
+ #grid{grid-template-columns:1fr}
+ #stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dash-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .workspace-topbar{margin-bottom:16px}
+}
+@media(max-width:520px){
+ #app{padding:0 13px 100px}
+ .workspace-topbar{height:64px;gap:8px}.workspace-brand{font-size:13px;gap:7px}.workspace-brand img{width:30px;height:30px}.workspace-brand small{font-size:7px}
+ .workspace-context{display:none}.workspace-user{font-size:10px;gap:7px}.workspace-user a{padding:8px;font-size:8px}
+ #stats{gap:8px}#stats .stat{min-height:100px;padding:12px;border-radius:10px}
+ #stats .stat .v{font-size:22px}#stats .stat .k{font-size:9px}
+ .dash-welcome{align-items:flex-start;flex-direction:column;padding:6px 0 10px}
+ .dash-welcome h1{font-size:25px}
+ .dash-live{padding:8px 11px}
+ .dash-tools{gap:8px}.dash-tool{padding:11px 9px;gap:8px}.dash-tool-icon{width:31px;height:31px}
+ .dash-chart{padding:13px}.dash-chart svg{height:125px}
+}
 </style></head><body class="booting">
 <main id="publicHome" hidden>
   <header class="public-nav"><a class="public-brand" href="/"><img src="logo.png" alt=""> <span>AUTHENTIC<span>Z</span></span></a><nav><a href="#features">Features</a><a href="#how">How it works</a><a href="#platform">Platform</a></nav><a class="public-login" href="/api/auth/login">Log in with Discord <span>↗</span></a></header>
@@ -787,6 +881,42 @@ async function renderShop(){
 }
 function activeNav(t){return ["dash"].includes(t)?"home":["kills","hits","online","feeds"].includes(t)?"feeds":t==="map"?"map":t==="factions"?"factions":["trader","bounty","shop"].includes(t)?"shop":"more"}
 const TABS = [["home", "Home", IC.home], ["feeds", "Feeds", IC.pulse], ["map", "Map", IC.pin], ["shop", "Shop", IC.coin], ["more", "More", IC.gear], ["factions", "Factions", "🛡️"]];
+
+function dashboardOverview(){
+ const server=data.server||{},online=data.online||[],kills=data.kills||[],hits=data.hits||[];
+ const live=server.status==="started";
+ const now=new Date(),nowSec=now.getUTCHours()*3600+now.getUTCMinutes()*60+now.getUTCSeconds();
+ const bins=Array.from({length:12},()=>({k:0,h:0}));
+ for(const [list,key] of [[kills,"k"],[hits,"h"]]) for(const item of list){
+  const m=/^(\\d{2}):(\\d{2}):(\\d{2})$/.exec(item.t||"");if(!m)continue;
+  const sec=+m[1]*3600+ +m[2]*60+ +m[3],diff=(nowSec-sec+86400)%86400;
+  if(diff<43200){const ix=11-Math.floor(diff/3600);bins[ix][key]++}
+ }
+ const max=Math.max(1,...bins.map(x=>x.k+x.h));
+ const bars=bins.map((x,i)=>{const total=x.k+x.h,kh=Math.max(2,x.k/max*112),hh=Math.max(0,x.h/max*112);return `<g><rect class="chart-bar" x="${i*7.7+1}" y="${126-kh}" width="4.2" height="${kh}" rx="1.5"/><rect class="chart-bar hit" x="${i*7.7+1}" y="${126-kh-hh}" width="4.2" height="${hh}" rx="1.5" opacity=".85"/></g>`}).join("");
+ const total=kills.length+hits.length;
+ const latest=[...kills.map(x=>({...x,_kind:"kill"})),...hits.map(x=>({...x,_kind:"hit"}))].sort((a,b)=>String(b.t||"").localeCompare(String(a.t||""))).slice(0,6);
+ const activity=latest.length?latest.map(x=>x._kind==="kill"?`<div class="r" style="grid-template-columns:52px minmax(0,1fr) auto"><span class="t">${ago(x.t)}</span><span class="n"><b class="rd">${esc(x.victim||"Player")}</b> ${x.pvp?"was killed by "+esc(x.killer||"Unknown"):"died"}</span><span class="rd">KILL</span></div>`:`<div class="r" style="grid-template-columns:52px minmax(0,1fr) auto"><span class="t">${ago(x.t)}</span><span class="n"><b class="g">${esc(x.attacker||"Player")}</b> hit ${esc(x.victim||"target")}</span><span class="g">HIT</span></div>`).join(""):empty("No recent activity","Server events will appear here as players explore.");
+ return `
+ <section class="dash-welcome"><div><div class="dash-kicker">AUTHENTICZ / LIVE OPERATIONS</div><h1>Server overview</h1><p>Your Chernarus world at a glance. Live intelligence, player activity and community tools.</p></div><div class="dash-live ${live?"":"offline"}"><i></i>${live?"SERVER ONLINE":"SERVER OFFLINE"}</div></section>
+ <div class="dash-section-title"><h2>Server performance</h2><span>Live snapshot</span></div>
+ <section class="dash-chart"><div class="dash-chart-head"><div><h3>Activity over the last 12 hours</h3><p>Kill and hit events recorded by the server</p></div><div class="dash-chart-total">${total}</div></div><svg viewBox="0 0 94 132" preserveAspectRatio="none" role="img" aria-label="Hourly kill and hit activity chart"><path class="chart-grid" d="M0 14H94 M0 50H94 M0 86H94 M0 126H94"/>${bars}</svg><div class="dash-chart-labels"><span>12h ago</span><span>6h ago</span><span>Now</span></div><div class="dash-mini-stats"><span><b style="color:#e36a6a">${kills.length}</b> kills</span><span><b style="color:#67b98c">${hits.length}</b> hits</span><span><b>${online.length}</b> online now</span></div></section>
+ <div class="dash-section-title"><h2>Community tools</h2><span>Quick access</span></div>
+ <div class="dash-tools">
+  <button class="dash-tool" data-tab="trader"><span class="dash-tool-icon">◈</span><span><b>Trader</b><small>Browse stock, buy and sell</small></span></button>
+  <button class="dash-tool" data-tab="bounty"><span class="dash-tool-icon">◎</span><span><b>Bounty board</b><small>Wanted players and rewards</small></span></button>
+  <button class="dash-tool" data-tab="factions"><span class="dash-tool-icon">⬡</span><span><b>Factions</b><small>Teams and community groups</small></span></button>
+  <button class="dash-tool" data-tab="wallet"><span class="dash-tool-icon">£</span><span><b>Player wallet</b><small>Balance, transfers and links</small></span></button>
+ </div>
+ <div class="dash-section-title"><h2>Live server feeds</h2><span>Latest records</span></div>
+ ${card("online",true)}
+ <section class="box"><header>${IC.pulse}<h2>Recent combat activity</h2><span class="t" style="margin-left:auto">LATEST 6</span></header><div class="bd">${activity}</div></section>
+ <div class="dash-section-title"><h2>World intelligence</h2><span>Explore Chernarus</span></div>
+ ${card("map",true)}
+ <div class="dash-section-title"><h2>Player identity</h2><span>Account setup</span></div>
+ <section class="box"><header>◉ <h2>Link your Xbox gamertag</h2></header><div class="bd"><div class="note">Connect your Discord account to your Xbox gamertag to use your player wallet and community commands.</div><button class="btn" data-tab="wallet">Open wallet & link account ↗</button></div></section>`;
+}
+
 function paint() {
   if (!data || !me) return;
   nk = { on: mark("on", data.online), k: mark("k", data.kills), h: mark("h", data.hits) };
@@ -795,10 +925,10 @@ function paint() {
   document.getElementById("live").className = "live" + (on ? "" : " off");
   document.getElementById("stat").textContent = on ? "LIVE" : s.status ? s.status.toUpperCase() : "OFFLINE";
   document.getElementById("stats").innerHTML =
-    `<div class="stat pl" style="--pf:${max ? Math.min(1, n / max) : 0}">${IC.people}<div class="v">${s.status ? n : "–"}${max ? ` / ${max}` : ""}</div><div class="k">Players</div></div>
+    `<div class="stat pl" style="--pf:${max ? Math.min(1, n / max) : 0}">${IC.people}<div class="v">${s.status ? n : "–"}${max ? ` / ${max}` : ""}</div><div class="k">Players online</div><div class="sm">${max ? Math.round(n/max*100)+"% server capacity" : "Live player count"}</div></div>
      <div class="stat rs" id="rc">${IC.restart}<div class="v cd">–</div><div class="k" id="rk">Next reset</div><div class="sm" id="nu"></div></div>
-     <button class="stat nav-stat" data-tab="trader" style="cursor:pointer;border:1px solid #8b7621;background:linear-gradient(145deg,#27200e,#15130b);color:#ffe08a;border-radius:12px;padding:8px 4px">${IC.coin}<div class="v">TRADER</div><div class="k">Buy & Sell</div></button>
-     <button class="stat nav-stat" data-tab="bounty" style="cursor:pointer;border:1px solid #8b4d21;background:linear-gradient(145deg,#28170e,#17100b);color:#ffbd7a;border-radius:12px;padding:8px 4px">${IC.skull}<div class="v">BOUNTIES</div><div class="k">Wanted Board</div></button>`;
+     <div class="stat metric-kills">${IC.skull}<div class="v">${(data.kills||[]).length}</div><div class="k">Recent kills</div><div class="sm">Events in current feed</div></div>
+     <div class="stat metric-hits">${IC.pulse}<div class="v">${(data.hits||[]).length}</div><div class="k">Recent hits</div><div class="sm">Events in current feed</div></div>`;
   document.getElementById("nav").innerHTML = TABS.map(t => `<button class="${activeNav(tab) === t[0] ? "on" : ""}" data-tab="${t[0]}" aria-label="${t[1]}">${t[2]}<span class="lb">${t[1]}</span></button>`).join("");
   if (tab === "shop" || tab === "trader" || tab === "bounty" || tab === "factions") { if(tab==="shop"){} else if(tab==="bounty"||tab==="trader"||tab==="factions"){} }
   else if (tab === "wallet") { document.getElementById("grid").innerHTML = wallet(); }
@@ -808,7 +938,7 @@ function paint() {
   else if (tab === "tools") { if (!document.getElementById("toolsRoot")) { document.getElementById("grid").innerHTML = toolsPage(); wireTools(); } }
   else if (tab === "feeds") { document.getElementById("grid").innerHTML = feedsPage(); }
   else if (tab === "map") { document.getElementById("grid").innerHTML = card("map",false) + (me?.admin ? `<section class="box" style="--ac:#ff8b3d;--ac2:#ff8b3d2b"><header>${IC.pin}<h2>Admin player tracking</h2></header><div class="bd"><div class="note">Admins have a private heatmap of where players spend their time, built from the server's 5-minute player list. It is not visible to players.</div><button class="btn" data-admin-jump="heatmap">Open the admin heatmap</button></div></section>` : ""); }
-  else if (tab === "dash" || tab === "home") { document.getElementById("grid").innerHTML = `<div class="grid" style="grid-template-columns:1fr;margin:0"><button class="btn" data-tab="wallet" style="grid-column:1/-1;margin:0;min-height:64px;background:linear-gradient(135deg,#15345d,#10243d);border:2px solid #2f8cff;color:#d5eaff;font-size:17px;font-weight:800">🔗 LINK YOUR XBOX GAMERTAG</button></div>` + ["online","kills","hits","map"].map(i=>card(i,true)).join(""); }
+  else if (tab === "dash" || tab === "home") { document.getElementById("grid").innerHTML = dashboardOverview(); }
   else if (tab === "online") document.getElementById("grid").innerHTML = card("online",false);
   else if (tab === "kills") document.getElementById("grid").innerHTML = card("kills",false)+card("top",false);
   else if (tab === "hits") document.getElementById("grid").innerHTML = card("hits",false);
