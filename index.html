@@ -398,6 +398,38 @@ body{background:#080a0d;color:#f2f3f5}body.booting #app,body.booting #publicHome
 #nav{width:164px;max-width:164px;max-height:calc(100vh - 132px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#414b55 transparent}
 #nav button{min-height:40px}
 @media(min-width:1101px){#app{padding-left:220px}#err,#grid{margin-left:0}}
+
+/* V40 — unified full-width player experience */
+#grid>.market-shell{grid-column:1/-1;width:100%;max-width:none;min-width:0}.market-shell{width:100%;max-width:none}
+.player-page{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0;width:100%}
+.player-page-head{grid-column:1/-1;position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;min-width:0;padding:10px 2px 15px;border-bottom:1px solid #ffffff14}
+.player-page-head:after{content:"";position:absolute;left:0;bottom:-1px;width:74px;height:2px;background:linear-gradient(90deg,#e34242,transparent)}
+.player-page-kicker{display:flex;align-items:center;gap:9px;color:#e87578;font-size:9px;font-weight:900;letter-spacing:2.2px;text-transform:uppercase}
+.player-page-kicker i{width:6px;height:6px;border-radius:50%;background:#e87578;box-shadow:0 0 12px #e34242;display:inline-block}
+.player-page-head h1{margin:8px 0 5px;color:#f4f5f6;font-size:clamp(25px,3vw,34px);line-height:1.05;letter-spacing:-1.1px;font-weight:900}
+.player-page-head p{max-width:720px;margin:0;color:#929da7;font-size:12px;line-height:1.65}
+.player-page-head-tag{flex:none;padding:9px 12px;border:1px solid #71363a;border-radius:6px;background:linear-gradient(145deg,#3a2024,#17191d);color:#ed999b;font-size:8px;font-weight:900;letter-spacing:1.3px}
+.player-page-content{display:contents}
+.player-page .box{width:100%;min-width:0;border-radius:12px;border:1px solid #303943;background:linear-gradient(145deg,#171d23,#101419) padding-box}
+.player-page .box>header{min-height:48px;padding:13px 16px;background:linear-gradient(90deg,#e3424218,transparent 88%);border-bottom:1px solid #ffffff12}
+.player-page .box>header>svg{width:21px;height:21px;color:#e87578}
+.player-page .box h2{font-size:13px;font-weight:850;letter-spacing:.5px}
+.player-page .bd{padding:12px 16px 15px}.player-page .r{padding:12px 0;font-size:12px;border-top-color:#ffffff12}
+.player-page .t,.player-page .note{color:#929da7}.player-page .note{font-size:10px;line-height:1.65}
+.player-page .empty{padding:28px 12px;color:#929da7}
+.player-page .btn{min-height:40px;border-radius:7px;border:1px solid #71383d;background:linear-gradient(110deg,#3b2025,#25191d);color:#ffdfe0;font-size:11px;font-weight:850;letter-spacing:.35px;transition:transform .16s,border-color .16s,filter .16s}
+.player-page .btn:hover{border-color:#c15a60;filter:brightness(1.12);transform:translateY(-1px)}
+.player-page .inp,.player-page textarea,.player-page select{border:1px solid #35414a;border-radius:7px;background:#0d1318;color:#eef0f2;font-size:12px}
+.player-page .inp:focus,.player-page textarea:focus,.player-page select:focus{outline:none;border-color:#c45a60;box-shadow:0 0 0 3px #e342421c}
+.player-page .bal{font-size:42px;color:#f0bd73;letter-spacing:-1.5px}.player-page .kv{border-top-color:#ffffff12;font-size:12px}
+.player-page .sch{font-size:11px}.player-page .sch th{font-size:9px;letter-spacing:1px;text-transform:uppercase}
+.player-page .feed-switch{grid-column:1/-1;gap:8px;margin:0}
+.player-page .feed-switch button{min-height:42px;border-radius:7px;border-color:#303943;background:#151b21;color:#aab3ba;font-size:10px;font-weight:850;letter-spacing:.7px}
+.player-page .feed-switch button.on{border-color:#9b4449;background:linear-gradient(110deg,#3a2025,#1d191d);color:#ffe1e2}
+.player-page .section-links button{border-radius:8px;background:#151b21;border-color:#303943}.player-page .box img{border-radius:8px}
+.player-page .box .r{border-top-color:#ffffff12}.player-page .toast{border-radius:7px}
+@media(max-width:760px){.player-page{grid-template-columns:minmax(0,1fr);gap:12px}.player-page-head{align-items:flex-start;flex-direction:column;gap:12px;padding:8px 1px 14px}.player-page-head-tag{align-self:flex-start}.player-page .feed-switch{grid-column:1}}
+@media(max-width:520px){.player-page-head h1{font-size:25px}.player-page .bd{padding:11px 13px 13px}}
 </style></head><body class="booting">
 <main id="publicHome" hidden>
   <header class="public-nav"><a class="public-brand" href="/"><img src="logo.png" alt=""> <span>AUTHENTIC<span>Z</span></span></a><nav><a href="#features">Features</a><a href="#how">How it works</a><a href="#platform">Platform</a></nav><a class="public-login" href="/api/auth/login">Log in with Discord <span>↗</span></a></header>
@@ -907,7 +939,9 @@ async function renderBuildsPanel(panel){
  document.getElementById("bdFilter").addEventListener("input",draw);draw()}
 
 async function wireAdminPortal(){await renderAdminSection()}
-async function renderSpecialPage(){const grid=document.getElementById("grid"); if(tab==="trader"){grid.innerHTML=traderPage();wireTraderPage()} else if(tab==="bounty")grid.innerHTML=await bountyPage(); else if(tab==="factions"){grid.innerHTML=await factionsPage();wireFactions()} else if(tab==="admin"){if(!me?.admin){grid.innerHTML=`<section class="box"><div class="bd"><div class="toast">Admins only.</div></div></section>`;return}grid.innerHTML=adminPortalShell();wireAdminPortal()}}
+function playerPage(kicker,title,description,content){return '<div class="player-page"><header class="player-page-head"><div><div class="player-page-kicker"><i></i>'+kicker+'</div><h1>'+title+'</h1><p>'+description+'</p></div><span class="player-page-head-tag">AUTHENTICZ / CHERNARUS</span></header><div class="player-page-content">'+content+'</div></div>'}
+function wrapCurrentPlayerPage(){const meta={wallet:["PLAYER ECONOMY","Wallet","Your balance, linked gamertags, transfers and community earnings."],settings:["SERVER INFORMATION","Settings","Check server status, scheduled resets and the latest connection details."],more:["PLAYER SERVICES","More","Shortcuts to your account, community and server tools."],tools:["SURVIVAL TOOLKIT","Server tools","Useful offline tools for validating files, checking economy settings and measuring map distances."],feeds:["LIVE INTELLIGENCE","Activity feeds","Follow the latest combat reports and see who is online across Chernarus."],map:["CHERNARUS INTELLIGENCE","Tactical map","Explore the combat heatmap and activity patterns recorded across the map."],online:["LIVE INTELLIGENCE","Players online","See the survivors currently active on your server."],kills:["COMBAT RECORDS","Killfeed","Review recent eliminations and the players leading the combat rankings."],hits:["COMBAT RECORDS","Hitfeed","Review recent damage reports and combat activity."]}[tab];const grid=document.getElementById("grid");if(meta&&grid&&!grid.querySelector(".player-page"))grid.innerHTML=playerPage(meta[0],meta[1],meta[2],grid.innerHTML)}
+async function renderSpecialPage(){const grid=document.getElementById("grid"); if(tab==="trader"){grid.innerHTML=traderPage();wireTraderPage()} else if(tab==="bounty"){grid.innerHTML=playerPage("COMMUNITY CONTRACTS","Bounty board","Track active targets, review rewards and submit evidence for staff approval.",await bountyPage())} else if(tab==="factions"){grid.innerHTML=playerPage("COMMUNITY ROSTER","Faction directory","Meet the recognised crews of Chernarus, explore their members and discover who controls each territory.",await factionsPage());wireFactions()} else if(tab==="admin"){if(!me?.admin){grid.innerHTML=`<section class="box"><div class="bd"><div class="toast">Admins only.</div></div></section>`;return}grid.innerHTML=adminPortalShell();wireAdminPortal()}}
 let feedMode="recent";
 function feedsPage(){
  const switcher=`<div class="feed-switch" role="tablist" aria-label="Activity feed">${[["recent","Recent"],["kills","Killfeed"],["hits","Hitfeed"],["online","Online"]].map(([k,v])=>`<button type="button" data-feed="${k}" class="${feedMode===k?"on":""}" aria-selected="${feedMode===k}">${v}</button>`).join("")}</div>`;
@@ -1061,7 +1095,8 @@ function paint() {
   else if (tab === "online") document.getElementById("grid").innerHTML = card("online",false);
   else if (tab === "kills") document.getElementById("grid").innerHTML = card("kills",false)+card("top",false);
   else if (tab === "hits") document.getElementById("grid").innerHTML = card("hits",false);
-  first = false; drawMaps(); tick();
+  wrapCurrentPlayerPage();
+   first = false; drawMaps(); tick();
 }
 async function load() {
   try { data = await (await fetch(API_BASE + "/api/feed")).json() }
@@ -1072,7 +1107,7 @@ document.addEventListener("click", e => {
   const bg=e.target.closest("[data-bounty-admin]"); if(bg){adminSection="bounties";tab="admin";wd=true;paint();loadWallet().then(()=>renderSpecialPage());scrollTo(0,0);return}
   const aj=e.target.closest("[data-admin-jump]"); if(aj){adminSection=aj.dataset.adminJump;tab="admin";wd=true;paint();loadWallet().then(()=>renderSpecialPage());scrollTo(0,0);return}
   const as=e.target.closest("[data-admin-section]"); if(as){adminSection=as.dataset.adminSection;renderAdminSection().then(()=>{document.querySelectorAll("[data-admin-section]").forEach(x=>x.classList.toggle("on",x.dataset.adminSection===adminSection))});return}
-  const f=e.target.closest("[data-feed]"); if(f){feedMode=f.dataset.feed;document.getElementById("grid").innerHTML=feedsPage();return}
+  const f=e.target.closest("[data-feed]"); if(f){feedMode=f.dataset.feed;document.getElementById("grid").innerHTML=playerPage("LIVE INTELLIGENCE","Activity feeds","Follow the latest combat reports and see who is online across Chernarus.",feedsPage());return}
   const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; wd = true; if (tab === "wallet" || tab==="factions" || tab==="bounty") loadWallet(); paint(); if(tab === "shop") renderShop(); else if(tab === "bounty" || tab === "trader" || tab === "factions" || tab === "admin") { if(tab==="bounty"||tab==="factions"||tab==="admin")loadWallet().then(()=>renderSpecialPage()); else renderSpecialPage(); } scrollTo(0, 0); return }
   if (e.target.closest("[data-act=refresh]")) load();
   const a = e.target.closest("[data-act=adjust],[data-act=lookup],[data-act=pay],[data-act=register],[data-act=link],[data-act=unlink],[data-act=aunlink],[data-act=bclaim]"); if (a) { e.preventDefault(); if(a.dataset.act === "bclaim"){const ev=document.getElementById("ev-"+a.dataset.bounty), evidence=ev?.value.trim(); if(!evidence){ev?.focus();return} a.disabled=true; fetch("/api/bounty-claim",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({bountyId:a.dataset.bounty,evidence})}).then(async r=>{const j=await r.json(); if(!r.ok) throw new Error(j.error||"Claim failed"); alert("Claim submitted: "+j.claimId); renderSpecialPage()}).catch(err=>alert(err.message)).finally(()=>a.disabled=false);return} act(a.dataset.act, a.dataset.gt) }
