@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DayZ server status</title><link rel="icon" href="/logo.png">
+<style>:root{--bg:#080a0d;--ac:#e34242;--text:#f2f3f5;--mute:#9299a3;--line:#ffffff1c}*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px 60px}header{padding:38px 0 22px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:clamp(28px,5vw,46px);letter-spacing:-1.5px}.sub{color:var(--mute);margin-top:6px}
+.live{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--ac);color:var(--ac);border-radius:99px;padding:3px 12px;font-weight:800;font-size:13px;margin-top:14px}.live i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:18px}.card{background:linear-gradient(180deg,#15171c,#101216);border:1px solid var(--line);border-radius:7px;padding:18px}.card h2{margin:0 0 10px;font-size:13px;letter-spacing:1.5px;color:var(--ac)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #ffffff0d}.mute{color:var(--mute);font-size:13px}.foot{margin-top:30px;text-align:center;color:var(--mute);font-size:12px}</style></head>
+<body><div class="wrap"><header><h1 id="t">Loading…</h1><div class="sub" id="s"></div><div class="live" id="l" hidden><i></i><span id="lt"></span></div></header><div class="grid" id="g"></div><p class="foot">Powered by AuthenticZ Platform · updates about once a minute</p></div>
+<script>
+const slug=location.pathname.split('/').filter(Boolean)[1]||'';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function card(title,rows,empty){const c=el('div','card');c.append(el('h2',null,title));if(!rows.length)c.append(el('div','mute',empty));rows.forEach(r=>{const d=el('div','row');d.append(el('span',null,r[0]));if(r[1]!=null)d.append(el('span','mute',r[1]));c.append(d)});return c}
+async function load(){try{const r=await fetch('/api/public/'+encodeURIComponent(slug));if(!r.ok)throw 0;const d=await r.json();
+ document.documentElement.style.setProperty('--ac',/^#[0-9a-f]{6}$/i.test(d.accent)?d.accent:'#e34242');document.title=d.brand+' — server status';
+ t.textContent=d.server.name||d.brand;s.textContent=d.updated?'Updated '+new Date(d.updated).toLocaleTimeString():'Waiting for first update';
+ l.hidden=false;lt.textContent=d.online.length+(d.server.max?' / '+d.server.max:'')+' online';
+ g.replaceChildren(card('ONLINE NOW',d.online.map(n=>['🟢 '+n]),'Nobody online right now.'),
+  card('KILLFEED',d.kills.slice(0,15).map(k=>[k.killer+' ☠ '+k.victim,[k.weapon,k.dist!=null?k.dist+'m':''].filter(Boolean).join(' · ')]),'No kills yet.'),
+  card('TOP KILLERS',d.top.map(([n,c])=>[n,c]),'No data yet.'))}catch{t.textContent='Server page not found';s.textContent='This page may be turned off by the server owner.'}}
+const t=document.getElementById('t'),s=document.getElementById('s'),l=document.getElementById('l'),lt=document.getElementById('lt'),g=document.getElementById('g');load();setInterval(load,30000);
+</script></body></html>

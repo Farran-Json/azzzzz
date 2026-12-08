@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07070b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AuthenticZ">
+<title>AuthenticZ Chernarus – Live Server Feed</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="logo.png">
+<style>
+:root{--ff:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;--bg:#07070b;--text:#f4f4f8;--mute:#aeb0bf;--blue:#2f8cff;--red:#ff3434;--grn:#35e618;--pur:#b35cff;--org:#ff8b3d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
+body{min-height:100vh}svg{display:block}
+#app{max-width:520px;margin:0 auto;padding:0 14px calc(env(safe-area-inset-bottom) + 104px)}
+.hero{position:relative;margin:0 -14px;height:calc(206px + env(safe-area-inset-top));overflow:hidden}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 62%,var(--bg))}
+.live{position:absolute;z-index:2;left:14px;top:calc(env(safe-area-inset-top) + 10px);display:flex;align-items:center;gap:8px;padding:7px 15px 7px 12px;border-radius:999px;background:#0b2a0f;border:1.5px solid #2f9a1a;color:var(--grn);font:700 17px/1 system-ui}
+.live.off{background:#2a0b10;border-color:#9a1a2a;color:var(--red)}
+.dot{width:14px;height:14px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.brand{position:absolute;z-index:2;left:0;right:0;bottom:6px;text-align:center}
+.brand img{width:min(310px,74%);height:auto;filter:drop-shadow(0 4px 14px #000a)}
+.xb{display:flex;justify-content:center;align-items:center;gap:8px;font-size:18px;color:#ececf3;text-shadow:0 2px 8px #000}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:-4px;position:relative;z-index:3}
+.stat{container-type:inline-size;position:relative;overflow:hidden;text-align:center;padding:12px 4px;border-radius:20px;border:1px solid #2b2b3a;background:linear-gradient(180deg,#171720,#0e0e14);box-shadow:inset 0 1px 0 #ffffff14}
+.stat>svg{width:30px;height:30px;margin:0 auto 4px;color:#e4e4ee}
+.stat .v{font-weight:700;font-size:clamp(13px,21cqw,21px);line-height:1.15;white-space:nowrap}
+.stat .k{font-size:clamp(11px,16cqw,15px);color:#ececf3;white-space:nowrap}
+.stat .sm{font-size:clamp(9.5px,13cqw,10.5px);line-height:1.25;color:var(--mute);margin-top:3px}
+.stat.pl:after{content:"";position:absolute;left:10px;bottom:0;height:3px;border-radius:3px;width:calc((100% - 20px) * var(--pf));background:linear-gradient(90deg,#7a2fe0,var(--pur));box-shadow:0 0 10px var(--pur)}
+.stat.rs>svg{color:var(--org)}
+.stat.rs.soon{border-color:var(--org);animation:soon 1.6s ease-in-out infinite}.stat.rs.soon .v{color:var(--org)}
+@keyframes soon{50%{box-shadow:0 0 0 3px #ff8b3d33}}
+.stat.lv>svg,.stat.lv .v{color:var(--red)}.stat.lv.bad .v{color:var(--mute)}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);width:calc(100% - 28px);max-width:492px;z-index:50;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;margin:0;padding:5px;border-radius:22px;border:1px solid #2b2b3a;background:linear-gradient(180deg,#14141c,#0d0d13);box-shadow:0 8px 20px #000a}
+.nav button{min-width:0;position:relative;border:0;background:none;color:#cfd0dc;font:500 12.5px/1 var(--ff);padding:8px 0 8px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.nav svg{width:24px;height:24px}
+.nav .lb{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(8px,2vw,10.5px)}
+.nav button.on{color:var(--pur);background:linear-gradient(180deg,#1f1633,#150f22)}
+.nav button.on:after{content:"";position:absolute;left:14%;right:14%;bottom:0;height:3px;border-radius:3px;background:var(--pur);box-shadow:0 0 10px var(--pur)}
+.grid{display:grid;gap:14px;margin-top:14px}
+.box{border:1.5px solid transparent;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#101018,#0b0b11) padding-box,linear-gradient(135deg,var(--ac),#2b2b3a 40%,#2b2b3a 75%,#3a3a4c) border-box}
+.box>header{display:flex;align-items:center;gap:10px;padding:11px 14px;background:linear-gradient(90deg,var(--ac2),transparent 75%);border-bottom:1px solid #ffffff10}
+.box>header>svg{width:30px;height:30px;color:var(--ac);flex:none}
+.box h2{margin:0;font-size:21px;font-weight:600;letter-spacing:-.01em}
+.more{margin-left:auto;display:flex;align-items:center;gap:2px;background:none;border:0;color:#fff;font:500 15px/1 var(--ff);cursor:pointer;padding:6px 0 6px 6px}
+.more svg{width:16px;height:16px}
+.dd{margin-left:auto;appearance:none;-webkit-appearance:none;color:#fff;font:500 15px/1 var(--ff);padding:9px 34px 9px 16px;border-radius:999px;border:1px solid #3d3d4e;background:#12121a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center}
+.bd{padding:2px 14px 6px}.bd.mp{padding:0}
+.r{display:grid;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #ffffff10;font-size:15px}.r:first-child{border-top:0}
+.r.new{animation:flash 1.6s ease-out}@keyframes flash{from{background:#4a3000}}
+.r .n,.r .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t{color:var(--mute);font-size:13.5px;text-align:right}
+.on-r{grid-template-columns:16px minmax(0,1fr) auto}
+.gdot{width:13px;height:13px;border-radius:50%;background:var(--grn);box-shadow:0 0 10px var(--grn)}
+.k-r{grid-template-columns:minmax(0,1.15fr) 46px auto minmax(0,1.15fr) auto}
+.h-r{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr) auto}
+.b{color:var(--blue);font-weight:600}.g{color:var(--grn);font-weight:600}.rd{color:var(--red);font-weight:600}
+.wi{width:44px;height:17px;color:#fff;margin:0 auto}.kw{color:#dcdce6;font-size:14px}
+.pt{color:#ececf3;font-size:14.5px;min-width:0}.pt .wp{color:var(--mute);margin-left:5px}
+@media(max-width:410px){.pt .wp{display:block;margin:0;font-size:12px}.r{font-size:14.5px}}
+.empty{text-align:center;color:var(--mute);padding:22px 8px;font-size:14px}.empty b{display:block;color:var(--text);font-size:15px}
+.rank{width:22px;color:var(--mute);font-weight:700}.cnt{color:var(--org);font-weight:700;font-size:18px}
+.top-r{grid-template-columns:22px minmax(0,1fr) auto}
+canvas{display:block;width:100%;aspect-ratio:1;background:#10151b}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #ffffff10}.kv:first-child{border-top:0}.kv span{color:var(--mute)}.kv b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.sch{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}.sch th{color:var(--mute);font-weight:500;font-size:12.5px;text-align:left;padding:8px 0 4px}.sch td{padding:7px 0;border-top:1px solid #ffffff10}.sch tr.nx td{color:var(--org);font-weight:600}.sch small{color:var(--mute)}
+.admin-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:4px 0 14px}.admin-tabs button{border:1px solid #393447;border-radius:11px;background:#14121b;color:#d8d3e2;padding:10px 6px;font:600 12px var(--ff)}.admin-tabs button.on{border-color:#b35cff;background:#241733;color:#efd8ff}.admin-tabs button:focus-visible{outline:2px solid var(--pur)}
+.btn{width:100%;margin:6px 0 10px;padding:12px;border-radius:14px;border:1px solid #59318a;background:#1f1633;color:#e5c9ff;font:600 15px/1.2 var(--ff);cursor:pointer}
+.note{color:var(--mute);font-size:13px;padding:0 0 10px}
+.toast{background:#3b0f18;border:1px solid var(--red);color:#ffb3bb;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+a.btn{display:block;text-align:center;text-decoration:none}
+.inp{width:100%;margin:0 0 8px;padding:12px 14px;border-radius:12px;border:1px solid #3d3d4e;background:#12121a;color:#fff;font:500 16px var(--ff)}
+.bal{font-size:40px;font-weight:700;color:#f5c542;padding:14px 0 6px}
+.led-r{grid-template-columns:minmax(0,1fr) auto auto}
+button:focus-visible,select:focus-visible{outline:2px solid var(--pur)}
+@media(max-width:480px){.stat .e{display:none}.hero{height:calc(190px + env(safe-area-inset-top))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* Trader styling matched to the dashboard's dark/purple card system */
+.trader-shell{--ac:var(--pur);--ac2:#b35cff2b}
+.trader-body{padding:12px 14px 14px}
+.tr-heading{font-size:18px;font-weight:650;margin:12px 0 9px;color:#e5c9ff}
+.tr-back{margin:0 0 8px;padding:10px 12px;font-size:14px}
+.tr-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:8px 0 2px}
+.tr-choice{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:15px 8px;border-radius:16px;border:1px solid #3b3150;background:linear-gradient(180deg,#1b1724,#111018);color:#e5c9ff;font:600 15px/1.2 var(--ff);cursor:pointer}
+.tr-choice,.tr-category,.tr-row{transition:transform .16s ease,border-color .18s ease,background .18s ease,opacity .18s ease}
+.tr-choice:hover,.tr-category:hover{border-color:#7951a7;background:linear-gradient(180deg,#211a2c,#121018)}
+.tr-choice:active,.tr-category:active{transform:scale(.985)}
+.tr-category{border-radius:13px}
+.tr-category-list{gap:7px}
+.tr-row{padding:12px 2px;border-radius:10px}
+.tr-row:hover{background:#ffffff06}
+.tr-row b{font-size:14px;white-space:nowrap}
+.trader-shell .inp{margin-top:5px;border-color:#383246;transition:border-color .2s,box-shadow .2s}
+.trader-shell .inp:focus{border-color:var(--pur);box-shadow:0 0 0 3px #b35cff20;outline:none}
+.tr-back{transition:background .18s,transform .16s}
+.tr-back:hover{background:#292038}
+@media(prefers-reduced-motion:reduce){.tr-choice,.tr-category,.tr-row,.tr-back,.trader-shell .inp{transition:none}}
+.tr-choice-icon{font-size:24px;line-height:1}
+.tr-choice small{font-size:11.5px;color:var(--mute);font-weight:500}
+.tr-category-list{display:grid;gap:5px;margin-top:8px}
+.tr-category{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:12px 13px;margin:0;border-color:#2b2b3a;background:linear-gradient(180deg,#171720,#101016);color:#e7e7f0}
+.tr-category span{color:var(--pur);font-size:20px}
+.tr-search{margin:0 0 8px}
+.tr-row{grid-template-columns:minmax(0,1fr) auto;padding:10px 0}
+.trader-shell .r{border-top-color:#ffffff10}
+
+
+/* v27 information architecture */
+.donation{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 10px;padding:10px 13px;border:1px solid #5a4720;border-radius:14px;background:linear-gradient(110deg,#211b0e,#121018);text-decoration:none;color:#ffe5a1}
+.donation b{font-size:14px}.donation small{display:block;color:#c7b98f;font-size:11px;margin-top:2px}
+.donation strong{flex:none;padding:8px 12px;border-radius:10px;background:#8b681b;color:#fff4d0;font-size:13px}
+.feed-switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.feed-switch button{border:1px solid #343446;background:#14141d;color:#cfd0dc;border-radius:11px;padding:10px 4px;font:600 12px var(--ff);cursor:pointer}
+.feed-switch button.on{border-color:var(--pur);background:#21172f;color:#e5c9ff}
+.section-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.section-links button{min-width:0;text-align:left;border:1px solid #303041;background:#14141d;color:#f4f4f8;border-radius:13px;padding:13px;font:600 14px var(--ff)}
+.section-links small{display:block;color:var(--mute);font-size:11px;font-weight:400;margin-top:4px}
+@media(max-width:360px){.feed-switch{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* AuthenticZ platform shell: public product site + private server workspace */
+:root{--red:#e34242;--pur:#e34242;--blue:#e34242;--grn:#67d49a;--org:#f0a35b;--bg:#080a0d;--text:#f2f3f5;--mute:#9299a3}
+body{background:#080a0d;color:#f2f3f5}body.booting #app,body.booting #publicHome{visibility:hidden}#publicHome[hidden],#app[hidden]{display:none!important}
+#publicHome{display:block;max-width:1440px;margin:0 auto;padding:0 5.2%;background:#080a0d;color:#f2f3f5;min-height:100vh;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.public-nav{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff15;gap:20px}.public-brand,.workspace-brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:#fff;font-size:19px;font-weight:900;letter-spacing:1.5px}.public-brand img,.workspace-brand img{width:34px;height:34px;object-fit:contain}.public-brand span span,.workspace-brand span span{color:#e34242}.public-nav nav{display:flex;gap:34px}.public-nav nav a,.public-login{color:#aeb4be;text-decoration:none;font-size:13px;font-weight:650}.public-nav nav a:hover,.public-login:hover{color:#fff}.public-login{border:1px solid #ffffff35;border-radius:5px;padding:12px 16px;color:#fff}.public-login span{color:#ef5151;margin-left:10px}
+.public-hero{display:grid;grid-template-columns:1.02fr .98fr;align-items:center;gap:5%;padding:82px 0 76px;min-height:570px}.eyebrow,.section-kicker{font-size:10px;font-weight:850;letter-spacing:2.6px;color:#e45a5a}.eyebrow{display:flex;align-items:center;gap:10px}.eyebrow i,.workspace-status i{width:7px;height:7px;border-radius:50%;background:#e34242;box-shadow:0 0 12px #e34242;display:inline-block}.hero-copy h1{font-size:clamp(54px,7vw,94px);line-height:.91;letter-spacing:-5px;margin:24px 0 22px;font-weight:950}.hero-copy h1 em,.feature-section h2 em,.private-section h2 em{font-style:normal;color:#e34242}.hero-copy>p{max-width:510px;color:#a6adb7;font-size:16px;line-height:1.8;margin:0 0 30px}.hero-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap}.primary-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#d9363c;color:white;text-decoration:none;padding:15px 20px;border-radius:4px;font-size:13px;font-weight:800;letter-spacing:.2px;box-shadow:0 8px 26px #d9363c30}.primary-cta svg{width:18px;height:18px}.primary-cta:hover{background:#f04b50}.secondary-cta{color:#c1c6ce;text-decoration:none;font-size:12px;font-weight:750}.secondary-cta span{color:#e34242;margin-left:9px}.hero-proof{display:flex;gap:23px;margin-top:54px;flex-wrap:wrap}.hero-proof span{font-size:9px;letter-spacing:1.1px;color:#747d89;font-weight:800}.hero-proof b{color:#e34242;margin-right:6px}
+.hero-visual{position:relative;padding:20px 14px 25px 22px}.visual-glow{position:absolute;inset:8% 0;background:radial-gradient(ellipse,#9d222233,transparent 68%);filter:blur(15px)}.visual-frame{position:relative;border:1px solid #45434a;background:linear-gradient(145deg,#181a1f,#0e1014 65%);padding:22px;box-shadow:20px 24px 0 #15171c,0 24px 70px #000b;transform:perspective(1000px) rotateY(-5deg)}.visual-top{display:flex;justify-content:space-between;align-items:center;color:#c5c9d0;font-size:9px;font-weight:850;letter-spacing:1.7px;border-bottom:1px solid #ffffff16;padding-bottom:17px}.visual-top>span:first-child{display:flex;align-items:center;gap:9px}.visual-top i{width:6px;height:6px;background:#e34242;border-radius:50%;display:inline-block}.visual-tag{border:1px solid #e3424255;color:#e96a6a;padding:5px 8px}.visual-title{font-size:27px;letter-spacing:2px;font-weight:900;margin:26px 0 18px}.visual-title small{display:block;font-size:9px;color:#818995;letter-spacing:2px;margin-top:5px}.visual-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.visual-stats>div{padding:13px 10px;background:#ffffff07;border:1px solid #ffffff13}.visual-stats small,.chart-label{display:block;color:#838b96;font-size:8px;font-weight:800;letter-spacing:1px}.visual-stats b{display:block;font-size:16px;margin-top:8px}.red-text{color:#e45a5a}.visual-chart{margin-top:18px;border:1px solid #ffffff13;padding:14px;background:#ffffff04}.chart-label{display:flex;justify-content:space-between}.chart-label span{color:#5d6570;font-size:7px}.chart-bars{height:92px;display:flex;align-items:end;gap:5px;padding-top:16px}.chart-bars i{display:block;flex:1;height:var(--h,40%);background:linear-gradient(0deg,#8d272b,#e34a4f);opacity:.8}.chart-bars i:nth-child(3n){height:72%}.chart-bars i:nth-child(4n){height:35%}.chart-bars i:nth-child(5n){height:88%}.chart-bars i:nth-child(7n){height:56%}.visual-modules{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.visual-modules span{padding:11px;background:#ffffff08;color:#b8bec7;font-size:8px;font-weight:800;letter-spacing:.7px}.visual-stamp{position:absolute;right:-13px;bottom:1px;background:#e34242;color:white;padding:12px 17px;font-size:8px;line-height:1.5;letter-spacing:2px;transform:rotate(4deg);box-shadow:0 7px 25px #000}.visual-stamp b{font-size:20px;letter-spacing:3px}
+.public-strip{border-top:1px solid #ffffff16;border-bottom:1px solid #ffffff16;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0;color:#a6adb7;font-size:9px;letter-spacing:1.5px;flex-wrap:wrap}.public-strip>span{color:#e45a5a;font-weight:900}.public-strip b{font-size:9px;letter-spacing:1.4px}.public-strip i{font-style:normal;color:#e34242}.feature-section{padding:92px 0 96px}.feature-section h2,.private-section h2{font-size:clamp(31px,4.3vw,52px);line-height:1.04;letter-spacing:-1.7px;margin:17px 0 12px}.section-intro{color:#969eaa;font-size:14px}.feature-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:38px}.feature-grid article{min-height:225px;border:1px solid #ffffff17;background:linear-gradient(145deg,#15171c,#0c0e12);padding:22px;position:relative}.feature-icon{width:38px;height:38px;border:1px solid #e3424260;color:#ed5b60;display:grid;place-items:center;font-size:22px;margin-bottom:25px}.feature-grid h3{font-size:12px;letter-spacing:.7px;margin:0 0 11px}.feature-grid p{font-size:12px;line-height:1.7;color:#9aa2ad;margin:0 0 24px}.feature-grid small{position:absolute;bottom:18px;left:22px;font-size:8px;color:#e45a5a;letter-spacing:1.4px;font-weight:850}.private-section{display:grid;grid-template-columns:1fr 1fr;gap:10%;padding:70px 7%;background:linear-gradient(120deg,#17191e,#101216);border:1px solid #ffffff16;margin-bottom:75px}.private-section p{max-width:470px;color:#a4acb6;font-size:13px;line-height:1.85;margin:20px 0 25px}.privacy-list>div{display:flex;align-items:center;gap:17px;padding:19px 0;border-bottom:1px solid #ffffff18}.privacy-list>div>b{font-size:11px;color:#e45a5a}.privacy-list span{flex:1}.privacy-list strong,.privacy-list small{display:block}.privacy-list strong{font-size:13px}.privacy-list small{color:#8f98a4;font-size:11px;margin-top:5px}.privacy-list i{font-style:normal;color:#e45a5a}.public-footer{display:flex;align-items:center;justify-content:space-between;padding:24px 0 35px;border-top:1px solid #ffffff17}.public-footer>span{font-size:8px;letter-spacing:1.6px;color:#747d88}.public-footer>a:last-child{font-size:9px;color:#e45a5a;text-decoration:none;font-weight:900;letter-spacing:1px}
+#app{max-width:1600px;margin:0 auto;padding:0 30px 50px 270px;min-height:100vh}.workspace-topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff16;margin-bottom:22px;gap:20px}.workspace-brand{font-size:15px;min-width:185px}.workspace-brand img{width:32px;height:32px}.workspace-brand small{display:block;font-size:8px;letter-spacing:2px;color:#89919d;margin-top:2px}.workspace-context{display:flex;align-items:center;gap:12px;margin-right:auto;padding-left:25px;border-left:1px solid #ffffff20}.context-label{font-size:8px;color:#737d89;letter-spacing:1.5px;font-weight:850}.workspace-context>b{font-size:12px}.workspace-status{font-size:9px;color:#8f98a4;display:flex;align-items:center;gap:6px}.workspace-status i{width:5px;height:5px;background:#63c98c;box-shadow:0 0 9px #63c98c}.workspace-user{display:flex;align-items:center;gap:18px;font-size:11px;color:#c5cad2}.workspace-user a{font-size:9px;color:#e45a5a;text-decoration:none;font-weight:900;letter-spacing:1px}.hero,.donation{display:none!important}.stats{margin:0 0 18px;gap:12px}.stat{border-radius:7px;background:linear-gradient(145deg,#191b20,#101216);border:1px solid #ffffff1b;box-shadow:none;padding:16px 8px}.stat.pl:after{background:linear-gradient(90deg,#92272c,#ed4c52)}.stat.rs.soon{animation:none}.nav{position:fixed;left:18px;top:100px;bottom:18px;transform:none;width:220px;max-width:none;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:5px;padding:12px;border-radius:8px;border:1px solid #ffffff17;background:#111318;box-shadow:none}.nav button{flex-direction:row;justify-content:flex-start;gap:13px;padding:13px 12px;border-radius:5px;font-size:12px;color:#aab1bb}.nav button svg{width:19px;height:19px}.nav .lb{font-size:11px;max-width:none}.nav button.on{background:#2b171a;color:#ff777b}.nav button.on:after{left:0;right:auto;top:20%;bottom:20%;height:auto;width:3px;background:#e34242;box-shadow:none}.grid{gap:14px;margin-top:14px}#grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.box{border-radius:7px;border:1px solid #ffffff1c;background:linear-gradient(180deg,#15171c,#101216) padding-box,linear-gradient(135deg,#393b42,#26282e) border-box}.box>header{background:linear-gradient(90deg,#e3424218,transparent 80%);border-bottom:1px solid #ffffff12}.box>header>svg{color:#e45a5a}.box h2{font-size:16px}.btn{background:#301719;border-color:#773238;color:#ffd7d8;border-radius:5px}.admin-tabs button.on{border-color:#e34242;background:#32191c;color:#ffd9da}.nav button.on{color:#ff777b}.nav button.on:after{background:#e34242}.inp{border-radius:5px;background:#0d0f13;border-color:#393d45}.tr-heading{color:#f28b8e}.tr-choice{border-radius:5px;background:#191b20;border-color:#393d45;color:#f2c5c6}.trader-shell{--ac:#e34242;--ac2:#e342422b}
+@media(max-width:900px){.public-hero{grid-template-columns:1fr;padding:60px 0}.hero-visual{max-width:650px;width:100%;margin:0 auto}.feature-grid{grid-template-columns:repeat(2,1fr)}.private-section{padding:45px 5%;gap:6%}#app{padding-left:250px;padding-right:20px}.workspace-context{padding-left:10px}.context-label{display:none}}
+@media(max-width:650px){#publicHome{padding:0 20px}.public-nav{height:68px}.public-nav nav{display:none}.public-brand{font-size:16px}.public-login{font-size:10px;padding:10px}.public-hero{padding:54px 0 48px;min-height:0}.hero-copy h1{font-size:58px;letter-spacing:-3px}.hero-copy>p{font-size:14px}.hero-proof{margin-top:35px;gap:12px}.hero-proof span{font-size:8px}.hero-visual{padding:16px 8px 20px}.visual-frame{padding:15px;transform:none}.visual-title{font-size:22px}.public-strip{justify-content:center}.public-strip>span{width:100%;text-align:center}.public-strip i{display:none}.feature-section{padding:65px 0}.feature-grid{grid-template-columns:1fr 1fr;gap:8px}.feature-grid article{padding:16px;min-height:235px}.feature-grid small{left:16px}.private-section{grid-template-columns:1fr;padding:35px 22px;gap:25px;margin-bottom:50px}.public-footer{gap:12px;flex-wrap:wrap}.public-footer>span{order:3;width:100%}#app{padding:0 14px calc(env(safe-area-inset-bottom) + 100px);max-width:100%}.workspace-topbar{height:68px;margin-bottom:15px}.workspace-brand{min-width:0;font-size:12px;gap:7px}.workspace-brand img{width:27px;height:27px}.workspace-brand small{font-size:7px}.workspace-context{display:none}.workspace-user{gap:8px;font-size:9px}.workspace-user a{font-size:8px}.nav{left:10px;right:10px;top:auto;bottom:calc(env(safe-area-inset-bottom) + 8px);width:auto;max-width:none;height:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex-direction:row;gap:1px;padding:5px;border-radius:9px;background:#14161b}.nav button{flex-direction:column;justify-content:center;gap:4px;padding:8px 0}.nav button svg{width:20px;height:20px}.nav .lb{font-size:8px}.nav button.on:after{left:22%;right:22%;top:auto;bottom:0;width:auto;height:2px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:11px 5px}.stat>svg{width:24px;height:24px}#grid{grid-template-columns:1fr}.grid{margin-top:10px;gap:10px}.box h2{font-size:15px}}
+@media(max-width:370px){.hero-copy h1{font-size:49px}.feature-grid{grid-template-columns:1fr}.workspace-brand small{display:none}.workspace-user{font-size:8px}}
+</style></head><body class="booting">
+<main id="publicHome" hidden>
+  <header class="public-nav"><a class="public-brand" href="/"><img src="logo.png" alt=""> <span>AUTHENTIC<span>Z</span></span></a><nav><a href="#features">Features</a><a href="#how">How it works</a><a href="#platform">Platform</a></nav><a class="public-login" href="/api/auth/login">Log in with Discord <span>↗</span></a></header>
+  <section class="public-hero">
+    <div class="hero-copy"><div class="eyebrow"><i></i> THE DAYZ SERVER CONTROL PLATFORM</div><h1>YOUR SERVER.<br><em>YOUR RULES.</em></h1><p>One command centre for your DayZ server. Connect Discord, link your server and bring your community, activity and tools together.</p><div class="hero-actions"><a class="primary-cta" href="/api/auth/login"> <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.7 5.3a19 19 0 0 0-4.7-1.5l-.6 1.2a17 17 0 0 0-4.8 0L9 3.8a19 19 0 0 0-4.7 1.5C1.3 9.6.5 13.8.9 18a19 19 0 0 0 5.8 2.9l1.2-2a12 12 0 0 1-1.9-.9l.5-.4a13.5 13.5 0 0 0 11 0l.5.4a12 12 0 0 1-1.9.9l1.2 2a19 19 0 0 0 5.8-2.9c.5-4.9-.8-9-3.4-12.7ZM8.5 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg> Continue with Discord</a><a class="secondary-cta" href="#features">Explore the platform <span>↓</span></a></div><div class="hero-proof"><span><b>01</b> CONNECT DISCORD</span><span><b>02</b> ADD YOUR SERVER</span><span><b>03</b> TAKE CONTROL</span></div></div>
+    <div class="hero-visual"><div class="visual-glow"></div><div class="visual-frame"><div class="visual-top"><span><i></i> SERVER OVERVIEW</span><span class="visual-tag">PREVIEW</span></div><div class="visual-title">CHERNARUS <small>COMMUNITY SERVER</small></div><div class="visual-stats"><div><small>PLAYERS ONLINE</small><b>— / —</b></div><div><small>SERVER STATUS</small><b class="red-text">CONNECT</b></div><div><small>NEXT RESTART</small><b>—:—:—</b></div></div><div class="visual-chart"><div class="chart-label">PLAYER ACTIVITY <span>LIVE DATA AFTER CONNECTION</span></div><div class="chart-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="visual-modules"><span>◉ PLAYER TRACKING</span><span>✕ KILLFEED</span><span>⌖ HEATMAP</span><span>◎ SERVER TOOLS</span></div></div><div class="visual-stamp">BUILT FOR<br><b>DAYZ</b></div></div>
+  </section>
+  <section class="public-strip"><span>ONE PLATFORM</span><b>PLAYER ACTIVITY</b><i>✦</i><b>SERVER TOOLS</b><i>✦</i><b>DISCORD INTEGRATION</b><i>✦</i><b>YOUR COMMUNITY</b></section>
+  <section class="feature-section" id="features"><div class="section-kicker">THE CONTROL ROOM</div><h2>EVERYTHING YOUR SERVER NEEDS.<br><em>NOTHING YOU DON'T.</em></h2><p class="section-intro">Your tools live inside your private workspace. Your server data stays yours.</p><div class="feature-grid">
+    <article><div class="feature-icon">⌁</div><h3>LIVE SERVER INTELLIGENCE</h3><p>Online players, killfeed, hitfeed, activity history and heatmaps in one clear view.</p><small>01 / MONITOR</small></article>
+    <article><div class="feature-icon">◈</div><h3>COMMUNITY & ECONOMY</h3><p>Manage your own trader, wallet, bounties, factions and player accounts.</p><small>02 / COMMUNITY</small></article>
+    <article><div class="feature-icon">⌘</div><h3>DISCORD CONNECTED</h3><p>Connect your Discord server and choose where alerts, feeds and updates are delivered.</p><small>03 / INTEGRATE</small></article>
+    <article><div class="feature-icon">⚙</div><h3>SERVER MANAGEMENT</h3><p>Bring your server provider, restart schedule and operational tools into your workspace.</p><small>04 / CONTROL</small></article>
+  </div></section>
+  <section class="private-section" id="how"><div><div class="section-kicker">PRIVATE BY DESIGN</div><h2>YOUR SERVER DATA.<br><em>YOUR SPACE.</em></h2><p>Sign in with Discord before entering your workspace. Each organisation gets its own server connections, settings, activity and community tools. Other owners never see your server information.</p><a class="primary-cta" href="/api/auth/login">Create your workspace <span>↗</span></a></div><div class="privacy-list"><div><b>01</b><span><strong>Sign in securely</strong><small>Use your Discord account to access your workspace.</small></span><i>↗</i></div><div><b>02</b><span><strong>Connect your server</strong><small>Set up your server provider and community Discord.</small></span><i>↗</i></div><div><b>03</b><span><strong>Manage your world</strong><small>Your tools and data stay within your workspace.</small></span><i>↗</i></div></div></section>
+  <footer class="public-footer" id="platform"><a class="public-brand" href="/"><img src="logo.png" alt=""><span>AUTHENTIC<span>Z</span></span></a><span>DAYZ SERVER MANAGEMENT, REBUILT.</span><a href="/api/auth/login">GET STARTED ↗</a></footer>
+</main>
+<div id="app" hidden>
+  <header class="workspace-topbar"><a class="workspace-brand" href="/"><img src="logo.png" alt=""><span>AUTHENTIC<span>Z</span><small>SERVER CONTROL</small></span></a><div class="workspace-context"><span class="context-label">YOUR WORKSPACE</span><b id="workspaceServerName">AuthenticZ Chernarus</b><span class="workspace-status"><i></i> Connected workspace</span></div><div class="workspace-user"><span id="workspaceUserName">Discord account</span><a href="/api/auth/logout">LOG OUT ↗</a></div></header>
+  <div class="hero">
+    <svg class="scene" viewBox="0 0 430 206" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#190f2e"/><stop offset=".45" stop-color="#4b1f55"/><stop offset=".78" stop-color="#8a2f45"/><stop offset="1" stop-color="#2a1018"/></linearGradient>
+      <symbol id="p" viewBox="0 0 40 100"><polygon points="20,0 33,28 26,28 37,52 28,52 40,80 0,80 12,52 3,52 14,28 7,28"/><rect x="17" y="80" width="6" height="20"/></symbol></defs>
+      <rect width="430" height="206" fill="url(#sk)"/>
+      <g fill="#1d1030"><use href="#p" x="92" y="100" width="30" height="106"/><use href="#p" x="122" y="88" width="34" height="118"/><use href="#p" x="158" y="112" width="28" height="94"/><use href="#p" x="200" y="104" width="30" height="102"/><use href="#p" x="236" y="116" width="26" height="90"/><use href="#p" x="318" y="96" width="30" height="110"/><use href="#p" x="352" y="104" width="30" height="102"/></g>
+      <g stroke="#07050b" stroke-width="3" fill="#07050b"><line x1="282" y1="206" x2="292" y2="86"/><line x1="318" y1="206" x2="308" y2="86"/><line x1="285" y1="165" x2="315" y2="165"/><line x1="288" y1="125" x2="312" y2="125"/><line x1="285" y1="165" x2="312" y2="125"/><line x1="315" y1="165" x2="288" y2="125"/><rect x="278" y="76" width="44" height="9" stroke="none"/><rect x="284" y="60" width="32" height="16" stroke="none"/><polygon points="279,60 300,45 321,60" stroke="none"/></g>
+      <g fill="#09070f"><use href="#p" x="-12" y="58" width="52" height="148"/><use href="#p" x="24" y="96" width="38" height="110"/><use href="#p" x="58" y="128" width="30" height="78"/><use href="#p" x="372" y="64" width="54" height="142"/><use href="#p" x="404" y="38" width="46" height="168"/><use href="#p" x="340" y="122" width="34" height="84"/></g>
+    </svg>
+    <div class="live off" id="live"><span class="dot"></span><span id="stat">LIVE</span></div>
+    <div class="brand"><img src="title.png" alt="AuthenticZ Chernarus">
+      <div class="xb"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#5fc21f"/><path d="M7.2 7.2c2.6 1.6 7.4 7.8 9.6 9.6M16.8 7.2c-2.6 1.6-7.4 7.8-9.6 9.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>Xbox DayZ Server</div></div>
+  </div>
+  <a class="donation" href="https://www.paypal.me/tyfarran" target="_blank" rel="noopener noreferrer"><span><b>Support AuthenticZ</b><small>Voluntary donations help keep the server running</small></span><strong>Donate via PayPal ↗</strong></a>
+  <div class="stats" id="stats"></div>
+  <nav class="nav" id="nav"></nav>
+  <div id="err"></div>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+// If the page is hosted away from the feed, set this to e.g. "https://your-feed.netlify.app"
+const API_BASE = "";
+const MAP = 15360; // Chernarus+ size in metres
+let me, topD = {}, wd = true, data = null, tab = "dash", layer = "both", seen = {}, first = true, nk = {}, lastNext = 0;
+const mapImg = new Image(); mapImg.onload = () => drawMaps(); mapImg.src = "map.jpg";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const key = o => (o.t || o.since || "") + (o.victim || o.name || "") + (o.killer || o.attacker || "");
+function mark(kind, list) {
+  const s = seen[kind] = seen[kind] || new Set(), nw = new Set();
+  for (const o of list) { const k = key(o); if (!s.has(k)) { if (!first) nw.add(k); s.add(k) } }
+  return nw;
+}
+const cls = (set, o) => set && set.has(key(o)) ? " new" : "";
+const lim = (l, n) => n ? l.slice(0, n) : l;
+const more = (l, n, w) => n && l.length > n ? `<div class="empty">+${l.length - n} more ${w}</div>` : "";
+const empty = (a, b) => `<div class="empty"><b>${a}</b>${b}</div>`;
+
+function showPublicHome(){document.body.className="public-mode";document.getElementById("publicHome").hidden=false;document.getElementById("app").hidden=true;}
+function showWorkspace(){document.body.className="workspace-mode";document.getElementById("publicHome").hidden=true;document.getElementById("app").hidden=false;const n=document.getElementById("workspaceUserName");if(n)n.textContent=me?.name||"Discord account";}
+/* ---------- icons ---------- */
+const S = (p, x = "") => `<svg viewBox="0 0 24 24" fill="currentColor" ${x}>${p}</svg>`;
+const ST = (p, w = 2.3) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IC = {
+  home: S('<path d="M3 11.5 12 3.5l9 8V21h-6.2v-6H9.2v6H3z"/>'),
+  people: S('<circle cx="9" cy="8" r="3.6"/><path d="M2.5 20.5c0-3.7 2.9-6.2 6.5-6.2s6.5 2.5 6.5 6.2z"/><circle cx="17.5" cy="9" r="2.9"/><path d="M16.6 14.2c3.2-.2 5.9 1.8 5.9 5.3v1h-5.1c0-2.3-.6-4.2-1.9-5.6.3-.4.7-.6 1.1-.7z"/>'),
+  skull: S('<path fill-rule="evenodd" d="M12 2C6.6 2 3 5.9 3 10.4c0 3 1.5 5 3.5 6.2V21h2.7v-2.2h1.8V21h2v-2.2h1.8V21h2.7v-4.4c2-1.2 3.5-3.2 3.5-6.2C21 5.9 17.4 2 12 2zM8.4 8.6a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6zm7.2 0a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z"/>'),
+  drop: S('<path d="M12 2.5s6.6 7 6.6 12.2a6.6 6.6 0 0 1-13.2 0C5.4 9.5 12 2.5 12 2.5z"/>'),
+  pin: S('<path fill-rule="evenodd" d="M12 2a7.2 7.2 0 0 0-7.2 7.2c0 5.3 7.2 12.8 7.2 12.8s7.2-7.5 7.2-12.8A7.2 7.2 0 0 0 12 2zm0 9.8a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z"/>'),
+  gear: ST('<circle cx="12" cy="12" r="5.6" stroke-width="3.2"/><circle cx="12" cy="12" r="9.2" stroke-width="4" stroke-dasharray="3.6 3.6"/>', 2),
+  pulse: ST('<path d="M2 12.5h4.2l2.6-6.6 4.1 13 3.1-9.2 1.5 2.8H22"/>', 2.3),
+  clock: ST('<circle cx="12" cy="12" r="9.3"/><path d="M12 6.4V12l3.8 2.2"/>', 2.3),
+  restart: ST('<path d="M20.2 12.5a8.2 8.2 0 1 1-2.6-6.2"/><path d="M20.4 3.6v5.2h-5.2"/><path d="M12 8v4.4l2.6 1.6" stroke-width="2"/>', 2.3),
+  star: S('<path d="m12 2.6 2.9 6 6.5.8-4.8 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5-4.8-4.5 6.5-.8z"/>'),
+  chev: ST('<path d="m9 5 7 7-7 7"/>', 2.6),
+  coin: ST('<circle cx="12" cy="12" r="9.3"/><path d="M12 6.5v11M9.2 9.4h4.2a1.7 1.7 0 0 1 0 3.4h-2.8a1.7 1.7 0 0 0 0 3.4h4.4"/>', 2)
+};
+const WI = {
+  rifle: '<svg class="wi" viewBox="0 0 100 30" fill="currentColor"><polygon points="2,11 19,11 19,20 2,23"/><rect x="19" y="9" width="34" height="10"/><rect x="21" y="6" width="28" height="3"/><rect x="53" y="11" width="25" height="6"/><rect x="78" y="12" width="21" height="3"/><rect x="92" y="9" width="3" height="3"/><polygon points="36,19 45,19 43,30 34,30"/><polygon points="24,19 31,19 29,28 22,28"/></svg>',
+  pistol: '<svg class="wi" viewBox="0 0 40 30" fill="currentColor"><rect x="4" y="5" width="32" height="9" rx="1.5"/><polygon points="6,14 19,14 17,28 7,28"/><rect x="19" y="14" width="10" height="3"/></svg>',
+  melee: '<svg class="wi" viewBox="0 0 40 30" fill="currentColor"><polygon points="5,25 29,5 35,11 14,29"/><polygon points="2,28 9,21 13,25 6,32 0,30"/></svg>'
+};
+const PISTOL = /IJ-?70|Makarov|FX-?45|Glock|CZ-?75|Deagle|Desert|P1\b|MK ?II|Colt|1911|Revolver|Magnum|Derringer|Flare|Pistol|Longhorn|Engraved/i;
+const MELEE = /Axe|Machete|Knife|Bat\b|Hammer|Shovel|Pitchfork|Crowbar|Pipe|Wrench|Sledge|Cleaver|Pickaxe|Hoe\b|Sickle|Katana|Fist|Hands|Kukri|Bayonet|Stick|Club|Hatchet|Blade|Sword|Spade/i;
+const wIcon = w => !w ? WI.melee : MELEE.test(w) ? WI.melee : PISTOL.test(w) ? WI.pistol : WI.rifle;
+const PART = { Head: "Head", Brain: "Head", Neck: "Neck", Torso: "Chest", Pelvis: "Pelvis", LeftArm: "Arm", RightArm: "Arm", LeftHand: "Hand", RightHand: "Hand", LeftLeg: "Leg", RightLeg: "Leg", LeftFoot: "Foot", RightFoot: "Foot" };
+
+/* ---------- time helpers ---------- */
+// The ADM log only carries HH:MM:SS. "ago" assumes the log clock is UTC, and falls back to the raw time if that looks wrong.
+function ago(t) {
+  const m = /^(\d\d):(\d\d):(\d\d)$/.exec(t || ""); if (!m) return esc(t || "");
+  const n = new Date(), now = n.getUTCHours() * 3600 + n.getUTCMinutes() * 60 + n.getUTCSeconds(), then = +m[1] * 3600 + +m[2] * 60 + +m[3];
+  let d = (now - then + 86400) % 86400; if (d > 86400 - 120) d = 0; if (d > 43200) return esc(t);
+  return d < 60 ? d + "s ago" : d < 3600 ? Math.floor(d / 60) + "m ago" : Math.floor(d / 3600) + "h ago";
+}
+/* Server reset: read from the server (cycle between .ADM log start times); falls back to every 3h on the UK clock */
+const UK = "Europe/London", ET = "America/New_York", ME = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const tf = (tz, z) => new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit", timeZoneName: z ? "short" : undefined });
+const dayOf = (t, tz) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short" }).format(t);
+function nextReset() {
+  const R = data && data.restart; // real restart cycle read from the server's log files
+  if (R && R.every > 36e5) { let n = R.last + R.every - 130000; while (n < Date.now() - 300000) n += R.every; return n }
+  const p = {}; for (const x of new Intl.DateTimeFormat("en-GB", { timeZone: UK, hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" }).formatToParts(new Date())) p[x.type] = +x.value;
+  return Date.now() + (10800 - ((p.hour % 3) * 3600 + p.minute * 60 + p.second)) * 1000;
+}
+function cell(t, tz, z) { const d = dayOf(t, tz) !== dayOf(t, UK) ? ` <small>${dayOf(t, tz)}</small>` : ""; return tf(tz, z).format(t).replace(/ (AM|PM)/, "&nbsp;$1") + d }
+const left = ms => { const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), c = s % 60; return h ? `${h}h ${m}m` : m ? `${m}m ${String(c).padStart(2, "0")}s` : `${c}s` };
+function uptime(s) {
+  if (!s.since || s.status !== "started") return "–";
+  const m = Math.floor((Date.now() / 1000 - (s.since > 1e12 ? s.since / 1000 : s.since)) / 60); if (m < 0) return "–";
+  const h = Math.floor(m / 60), d = Math.floor(h / 24); return d ? `${d}d ${h % 24}h` : `${h}h ${m % 60}m`;
+}
+function tick() {
+  const t0 = nextReset();
+  if (lastNext && t0 - lastNext > 60000 && data) { lastNext = t0; paint(); return }
+  lastNext = t0;
+  const l = t0 - Date.now(), rc = document.getElementById("rc"); if (!rc) return;
+  rc.querySelector(".cd").textContent = left(l);
+  rc.classList.toggle("soon", l < 600000);
+  document.getElementById("rk").textContent = l < 600000 ? "Reset soon" : "Next reset";
+  document.getElementById("nu").innerHTML = "<span>" + cell(t0, UK, 0) + " UK</span><span class=\"e\"><br>" + cell(t0, ET, 1) + "</span>";
+}
+
+/* ---------- sections ---------- */
+const B = {
+  online: { title: "Online Players", c: "#35e618", icon: IC.people, count: d => d.online.length, body: (d, n) => d.online.length
+    ? lim(d.online, n).map(p => `<div class="r on-r${cls(nk.on, p)}"><span class="gdot"></span><span class="n">${esc(p.name)}</span><span class="t">${ago(p.since)}</span></div>`).join("") + more(d.online, n, "players")
+    : empty("Nobody online right now", "Jump on and be the first.") },
+  kills: { title: "Killfeed", c: "#ff3434", tc: "#ff3434", icon: IC.skull, count: d => d.kills.length, body: (d, n) => d.kills.length
+    ? lim(d.kills, n).map(k => `<div class="r k-r${cls(nk.k, k)}"><span class="n ${k.pvp ? "b" : "kw"}">${esc(k.pvp ? k.killer : (k.cause || "Died"))}</span>${k.pvp ? wIcon(k.weapon) : "<span></span>"}<span class="kw">killed</span><span class="n rd">${esc(k.victim)}</span><span class="t">${ago(k.t)}</span></div>`).join("") + more(d.kills, n, "kills")
+    : empty("No kills yet", "Kills appear after the next fight.") },
+  hits: { title: "Hitfeed", c: "#35e618", icon: IC.pulse, count: d => d.hits.length, body: (d, n) => d.hits.length
+    ? lim(d.hits, n).map(h => `<div class="r h-r${cls(nk.h, h)}"><span class="n g">${esc(h.attacker)}</span><span class="n rd">${esc(h.victim)}</span><span class="pt">${h.part ? `in the ${esc(PART[h.part] || h.part)}` : "hit"}${h.weapon ? `<span class="wp">(${esc(h.weapon)})</span>` : ""}</span><span class="t">${ago(h.t)}</span></div>`).join("") + more(d.hits, n, "hits")
+    : empty("No hits logged", "Player hits appear here.") },
+  map: { title: "Heatmap", c: "#b35cff", icon: IC.pin, body: () => `<canvas class="map"></canvas>` },
+  top: { title: "Top Killers", c: "#ff8b3d", icon: IC.star, count: d => d.topKillers.length, body: d => d.topKillers.length
+    ? d.topKillers.map((e, i) => `<div class="r top-r"><span class="rank">${i + 1}</span><span class="n">${esc(e[0])}</span><span class="cnt">${e[1]}</span></div>`).join("")
+    : empty("No kills this session", "The leaderboard fills as players fight.") }
+};
+const PREV = { online: 5, kills: 4, hits: 4, map: 0 };
+function card(id, ov) {
+  const b = B[id], dd = id === "map" ? `<select class="dd" id="layer" aria-label="Heatmap layer">${[["both", "Kills + Hits"], ["kills", "Kills only"], ["hits", "Hits only"]].map(o => `<option value="${o[0]}"${layer === o[0] ? " selected" : ""}>${o[1]}</option>`).join("")}</select>` : "";
+  return `<section class="box" style="--ac:${b.c};--ac2:${b.c}2b">
+    <header>${b.icon}<h2${b.tc ? ` style="color:${b.tc}"` : ""}>${b.title}</h2>${ov && id !== "map" ? `<button class="more" data-tab="${id}">See All ${IC.chev}</button>` : ""}${dd}</header>
+    <div class="bd${id === "map" ? " mp" : ""}">${b.body(data, ov ? PREV[id] : 0)}</div></section>`;
+}
+function settings() {
+  const s = data.server || {}, t0 = nextReset(), me = ME !== UK && ME !== ET, step = data.restart && data.restart.every > 36e5 ? data.restart.every : 10800000, rows = Array.from({ length: 8 }, (_, i) => t0 + i * step), hm = Math.floor(step / 36e5) + "h " + Math.round(step % 36e5 / 6e4) + "m";
+  return `<section class="box" style="--ac:#b35cff;--ac2:#b35cff2b"><header>${IC.gear}<h2>Server</h2></header><div class="bd">
+    <div class="kv"><span>Name</span><b>${esc(s.name || "–")}</b></div><div class="kv"><span>Status</span><b>${esc(s.status || "offline")}</b></div><div class="kv"><span>Slots</span><b>${s.max || "–"}</b></div><div class="kv"><span>Last update</span><b>${data.updated ? new Date(data.updated).toLocaleTimeString() : "–"}</b></div>
+    <button class="btn" data-act="refresh">Refresh now</button></div></section>
+  <section class="box" style="--ac:#ff8b3d;--ac2:#ff8b3d2b"><header>${IC.restart}<h2>Reset times</h2></header><div class="bd">
+    <table class="sch"><tr><th>UK</th><th>Eastern (US)</th>${me ? "<th>Your time</th>" : ""}</tr>${rows.map((t, i) => `<tr class="${i ? "" : "nx"}"><td>${cell(t, UK, 0)}</td><td>${cell(t, ET, 1)}</td>${me ? `<td>${cell(t, ME, 0)}</td>` : ""}</tr>`).join("")}</table>
+    <div class="note" style="padding-top:8px">${data.restart ? `Read live from the server: it restarts about every ${hm}, counted from the last restart, so a manual restart moves the next ones.` : "The server restarts every 3 hours on UK time."} Eastern time follows daylight saving automatically.</div></div></section>`;
+}
+
+/* ---------- heatmap ---------- */
+const STOPS = [[0, 0, 0, 0, 0], [.12, 30, 200, 40, 150], [.35, 190, 230, 20, 200], [.6, 255, 150, 0, 225], [1, 255, 20, 0, 245]];
+const PAL = Array.from({ length: 256 }, (_, i) => { const t = i / 255; let j = 1; while (j < STOPS.length - 1 && t > STOPS[j][0]) j++; const a = STOPS[j - 1], b = STOPS[j], f = (t - a[0]) / (b[0] - a[0] || 1); return [1, 2, 3, 4].map(n => Math.round(a[n] + (b[n] - a[n]) * Math.min(1, f))) });
+function drawMap(cv, d) {
+  const dpr = Math.min(devicePixelRatio || 1, 2), CS = cv.clientWidth; if (!CS) return;
+  const W = Math.round(CS * dpr); cv.width = cv.height = W;
+  const c = cv.getContext("2d");
+  if (mapImg.complete && mapImg.naturalWidth) { c.drawImage(mapImg, 0, 0, W, W); c.fillStyle = "#00000040"; c.fillRect(0, 0, W, W) } else { c.fillStyle = "#10151b"; c.fillRect(0, 0, W, W) }
+  const h = d.heat || {}, pts = [...(layer !== "hits" ? h.kills || [] : []), ...(layer !== "kills" ? h.hits || [] : [])];
+  if (!pts.length) { c.fillStyle = "#fff"; c.textAlign = "center"; c.font = "600 14px system-ui"; c.fillText("No fights logged yet", W / 2, W / 2); return }
+  const o = document.createElement("canvas"); o.width = o.height = W; const g = o.getContext("2d"), k = W / MAP, r = Math.max(18 * dpr, 800 * k);
+  for (const [x, y] of pts) { const X = x * k, Y = W - y * k, gr = g.createRadialGradient(X, Y, 0, X, Y, r); gr.addColorStop(0, "rgba(0,0,0,.3)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(X - r, Y - r, 2 * r, 2 * r) }
+  const im = g.getImageData(0, 0, W, W), px = im.data;
+  for (let i = 0; i < px.length; i += 4) { const a = px[i + 3]; if (!a) continue; const q = PAL[a]; px[i] = q[0]; px[i + 1] = q[1]; px[i + 2] = q[2]; px[i + 3] = q[3] }
+  g.putImageData(im, 0, 0); c.drawImage(o, 0, 0);
+}
+function drawMaps() { if (data) document.querySelectorAll("canvas.map").forEach(cv => drawMap(cv, data)) }
+
+/* ---------- wallet ---------- */
+const LF = /login=failed/.test(location.search), num = n => Number(n || 0).toLocaleString("en-GB"), gbp = n => "£" + num(n);
+async function loadWallet() {
+  try { const a = await fetch("/api/me", {cache:"no-store"}).then(r => r.json()); me = a.user || null; if(me){ try{topD=await fetch("/api/top",{cache:"no-store"}).then(r=>r.json())}catch{topD={}} } }
+  catch { if (me === undefined) me = null }
+  wd = true; if(me) showWorkspace(); else showPublicHome(); paint();
+}
+const hd = (t, b, c = "#f5c542") => `<section class="box" style="--ac:${c};--ac2:${c}2b"><header>${t}</header><div class="bd">${b}</div></section>`;
+function wallet() {
+  const R = topD.rates || {}, rules = R.play ? `Earn ${gbp(R.play)} per hour online and ${gbp(R.kill)} per PvP kill, up to ${gbp(R.dailyCap)} a day. In Discord you can also use /balance, /pay and /top.` : "", W = IC.coin + "<h2>Wallet</h2>";
+  if (me === undefined) return hd(W, `<div class="empty">Loading…</div>`);
+  if (!me) return hd(W, (LF ? `<div class="toast">Login failed, please try again.</div>` : "") + `<div class="empty"><b>Link your gamertags</b>Log in with Discord, then type in your gamertag to earn £ for playing and kills. Up to 3 gamertags per Discord.</div><a class="btn" href="/api/auth/login">🔗 LINK YOUR XBOX GAMERTAG — LOGIN WITH DISCORD</a><div class="note">${rules}</div>`);
+  const gts = me.gamertags || [], max = R.maxAccounts || 3;
+  const help = me.link === "conflict" || me.link === "partial" ? "Some Xbox accounts on your Discord are already linked to a different Discord account. Ask an admin for help." : "";
+  const led = (me.ledger || []).length ? me.ledger.map(e => `<div class="r led-r"><span class="n">${esc(e.n)}</span><span class="${e.a < 0 ? "rd" : "g"}">${e.a < 0 ? "−" : "+"}${gbp(Math.abs(e.a))}</span><span class="t">${new Date(e.t).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span></div>`).join("") : empty("No activity yet", "Play on the server to start earning.");
+  const top = (topD.top || []).length ? topD.top.map((e, i) => `<div class="r top-r"><span class="rank">${i + 1}</span><span class="n">${esc(e.gamertag)}</span><span class="cnt">${gbp(e.balance)}</span></div>`).join("") : empty("No balances yet", "Link your gamertag to start earning.");
+  const inp = (id, ph, m = "") => `<input class="inp" id="${id}" placeholder="${ph}" autocomplete="off" autocapitalize="off" ${m}>`;
+  return hd(W, `<div class="bal">${gbp(me.balance)}</div><div class="kv"><span>Discord</span><b>${esc(me.name)}</b></div><div class="kv"><span>Gamertags (${gts.length}/${max})</span><b class="g">${gts.length ? gts.map(t => esc(t) + ((me.typed || []).includes(t) ? ` <a href="#" data-act="unlink" data-gt="${esc(t)}" style="color:var(--mute);font-size:12px">remove</a>` : "")).join("<br>") : "None linked"}</b></div>${gts.length < max ? `<div style="padding-top:10px">${inp("lg", "Type your gamertag exactly as it shows in game")}<button class="btn" data-act="link">🔗 LINK YOUR XBOX GAMERTAG</button><div class="note" id="lmsg">You can link up to ${max}. If you have Xbox connected in Discord it links automatically when you log in.</div></div>` : ""}${help ? `<div class="note" style="padding-top:8px">${help}</div><a class="btn" href="/api/auth/login">Check again</a>` : ""}<div class="note" style="padding-top:8px">${rules}</div>`)
+    + hd(IC.people + "<h2>Send money</h2>", `<div style="padding-top:10px">${inp("pw", "Their gamertag")}${inp("pa", "Amount in £", 'inputmode="numeric"')}<button class="btn" data-act="pay">Send</button><div class="note" id="pmsg"></div></div>`, "#2f8cff")
+    + hd(IC.pulse + "<h2>Recent activity</h2>", led, "#35e618") + hd(IC.star + "<h2>Richest players</h2>", top, "#ff8b3d")
+    + `<a class="btn" href="/api/auth/logout">Log out</a>`;
+}
+async function act(k, gt) {
+  const g = id => document.getElementById(id), post = (u, b) => fetch(u, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }).then(async r => [r.ok, await r.json()]);
+  const m = g(k === "pay" ? "pmsg" : k === "link" || k === "unlink" ? "lmsg" : "amsg");
+  try {
+    if (k === "pay") {
+      const w = g("pw").value.trim(), a = parseInt(g("pa").value, 10);
+      if (!w || !(a > 0)) { m.textContent = "Enter a gamertag and an amount."; return }
+      const [ok, j] = await post("/api/pay", { who: w, amount: a }); m.textContent = ok ? `Sent ${gbp(a)} to ${j.to}. Your balance: ${gbp(j.balance)}` : (j.error || "Failed");
+    } else if (k === "link" || k === "unlink") {
+      const v = k === "link" ? g("lg").value.trim() : gt;
+      if (!v) { m.textContent = "Type your gamertag first."; return }
+      const [ok, j] = await post(k === "link" ? "/api/link" : "/api/unlink", { gamertag: v });
+      if (ok) { await loadWallet(); return }
+      m.textContent = j.error || "Failed";
+    } else if (k === "aunlink") {
+      const w = g("aw").value.trim(); if (!w) { m.textContent = "Enter a gamertag to unlink."; return }
+      const [ok, j] = await post("/api/admin/unlink", { who: w }); m.textContent = ok ? "Unlinked " + w : (j.error || "Failed");
+    } else if (k === "register") {
+      const [ok, j] = await post("/api/admin/register", {}); m.textContent = ok ? "Discord now has: " + (j.names || []).map(n => "/" + n).join(" ") : (j.error || "Failed");
+    } else {
+      const w = g("aw").value.trim(), a = k === "lookup" ? 0 : parseInt(g("aa").value, 10);
+      if (!w || (k !== "lookup" && !a)) { m.textContent = "Enter a player and a non-zero amount."; return }
+      const [ok, j] = await post("/api/admin/adjust", { who: w, amount: a, note: g("an").value }); m.textContent = ok ? `${j.name}: balance ${gbp(j.balance)}` : (j.error || "Failed");
+    }
+  } catch { m.textContent = "Network error" }
+}
+
+/* ---------- bounty board + trader ---------- */
+const TRADER = {
+"💥 Explosives (We Sell)": [["IED",8000,"Max 2 per trader run"],["Claymore",5000],["M67 Frag Grenade",3000],["40mm Gold Tip",1500]],
+"🔫 Guns & Ammo (We Sell)": [["M4",7000,"Includes 1 mag, suppressor, 2 ammo boxes & scope"],["Gold AKM",5000],["Gold Deagle",5000],["Gold Revolver",5000],["VSD",500,"Includes 1 mag, suppressor, 2 ammo boxes & scope"],["VS-98",500,"Includes 1 mag, suppressor, 2 ammo boxes & scope"],["AKM",500,"Includes 1 mag, suppressor, 2 ammo boxes & scope"],["DMR",500,"Includes 1 mag, suppressor, 2 ammo boxes & scope"],["Boxed ammo (20 rounds)",500,".308, 5.56x45, 7.62x39, 7.62x54"],["Range Finder",2000],["Gun Cleaning Kit",500],["Scopes",1500],["Night Vision Scopes",3000],["Silencer",1000]],
+"🔨 Tools (We Sell)": [["Pickaxe",1500],["Sledgehammer",1000],["Splitting Axe",800],["Hatchet",800],["Hand Saw",500],["Pliers",1000]],
+"🧱 Building & Materials (We Sell)": [["4-Dial",2000],["3-Dial",1000],["10 Metal Sheets",2000],["10 Planks",500],["Nails (1 box)",1000],["Nails (5 boxes)",4000],["Sharpening Stone",500],["5 Sharpening Stones",2000],["Barbed Wire",500],["Wire",500],["Rope",500],["Camonet",500]],
+"🪖 Clothing (We Sell)": [["Kit 1 — BDU Camo",10000,"Helmet, jacket, pants, boots, facemask, gloves, hip pack & plate carrier"],["Kit 2 — Hunter Green",10000,"Complete kit"],["Kit 3 — Tactical Green",10000,"Complete kit"],["Kit 4 — Tactical Black",10000,"Complete kit"],["Tactical Helmet with NVGs",8000],["NVGs with Headstrap",7000],["Ghillie Suit",4000],["Ghillie Hood",1000]],
+"💊 Medical (We Sell)": [["Tetra / Charcoal / Chlorine",500,"Each"],["Bandages x2",500],["Epi / Morphine / Anti-Pox",500,"Each"],["Pre-built Saline Bag",1000]],
+"🎒 General (We Sell)": [["Fishing Rod with Jig",1500],["Gas Stove, Canister & Pot",2500],["Electrical Repair Kit",800],["Sewing Kit",500],["Tire Repair Kit",800],["Leather Sewing Kit",800],["Blowtorch with Canister",2000],["Epoxy Putty",500],["Weed Seeds",2500]],
+"⛺ Storage (We Sell)": [["Car Tent",8000],["Large Tent",6000],["Medium Tent",4000],["Canopy",3000],["Barrel",3000],["Sea Chest",2000]],
+"💷 We Buy — Existing Rates": [["Weed Crates",5000],["Bear Pelt",1500],["Wolf Pelt",1000],["Deer / Boar",500],["Fox",500],["Fish",200],["Book",5000],["Cigarettes",200]],
+"🧱 Building Supplies (We Buy — Suggested)": [["Wooden Plank",100,"per plank"],["Nail Box",250,"per box"],["Metal Plate",150],["Metal Wire",150],["Barbed Wire",250],["Rope",150],["Duct Tape",200],["Tarp",200],["Sandbag",150],["Fence Kit",300],["Watchtower Kit",500],["Flag Pole Kit",750],["Fence Post",100],["Fence Panel",150],["Gate",250],["Combination Lock 3-Dial",400],["Combination Lock 4-Dial",600],["Camo Net",200],["Wooden Crate",300],["Sea Chest",500],["Barrel",500]],
+"🔧 Tools & Repair (We Buy — Suggested)": [["Hatchet",300],["Firefighter Axe",400],["Splitting Axe",350],["Sledgehammer",450],["Pickaxe",500],["Shovel",400],["Crowbar",250],["Hammer",250],["Hand Saw",250],["Hacksaw",300],["Pliers",250],["Wrench",250],["Pipe Wrench",300],["Screwdriver",200],["Farming Hoe",300],["Metal Wire",150],["Electrical Repair Kit",350],["Weapon Cleaning Kit",250],["Sewing Kit",200],["Leather Sewing Kit",250],["Tire Repair Kit",350],["Epoxy Putty",200],["Duct Tape",200],["Sharpening Stone",150],["Blowtorch",500],["Frying Pan",250],["Cooking Pot",300],["Gas Stove",250],["Gas Canister",150]],
+"🔫 Weapons (We Buy — Suggested)": [["M4-A1",500],["AKM",500],["AK-74",500],["AKS-74U",500],["M16-A2",500],["FAMAS",500],["KAM",500],["AUR A1",500],["AUR AX",500],["LE-MAS",500],["Mosin 91/30",500],["Mosin 91/30 (Sawed-Off)",500],["SK 59/66",500],["SVD",500],["VSD",500],["VS-98",500],["M14",500],["DMR",500],["CR-527",500],["Tundra",500],["Savanna",500],["Blaze",500],["Sporter 22",500],["BK-18",500],["BK-133",500],["BK-43",500],["Vaiga",500],["UMP-45",500],["MP5-K",500],["P1",300],["Mlock-91",500],["FX-45",500],["IJ-70",300],["CR-75",400],["Kolt 1911",500],["MK II",300],["Longhorn",500],["Deagle",500],["Crossbow",500],["Kukri",300],["Combat Knife",250],["Machete",300],["Bowie Knife",300],["Brass Knuckles",200],["Baseball Bat",250],["Pipe",150],["Sledgehammer",400]],
+"🎯 Attachments & Ammo (We Buy — Suggested)": [["Magazines (empty)",100],["M4 Magazine",150],["AK Magazine",150],["VSD Magazine",250],["DMR Magazine",250],["Pistol Magazine",100],[".308 Ammo Box",250],["5.56x45 Ammo Box",250],["7.62x39 Ammo Box",250],["7.62x54 Ammo Box",250],["9x19 Ammo Box",150],[".45 ACP Ammo Box",150],["12ga Buckshot",150],["12ga Slugs",150],["Suppressor",300],["Standardized Suppressor",400],["Pistol Suppressor",250],["ACOG",500],["P1-87-L",350],["RVN Scope",350],["PSO-1 Scope",500],["PUS Scope",400],["Kashtan Scope",500],["Hunting Scope",500],["Range Finder",350],["Combat Goggles",150],["NVG",1000],["NVG Headstrap",300],["Universal Flashlight",150],["Weapon Flashlight",150],["Bipod",250],["Bayonet",200]],
+"🪖 Clothes & Gear (We Buy — Suggested)": [["Plate Carrier",500],["Press Vest",300],["Tactical Vest",350],["Field Vest",250],["High Capacity Vest",300],["Ballistic Helmet",400],["Combat Helmet",350],["Tactical Helmet",400],["Gorka Helmet",300],["Assault Helmet",400],["NVG Helmet",700],["Military Jacket",250],["Combat Jacket",250],["BDU Jacket",250],["Hunter Jacket",250],["Hunter Pants",200],["Cargo Pants",150],["Tactical Pants",200],["Military Boots",200],["Combat Boots",200],["Hunter Boots",150],["Working Boots",150],["Balaclava",100],["Ski Mask",100],["Gas Mask",300],["NBC Hood",250],["NBC Jacket",300],["NBC Pants",300],["NBC Gloves",250],["NBC Boots",250],["Ghillie Suit",500],["Ghillie Hood",250],["Ghillie Bushrag",300],["Drybag Backpack",200],["Mountain Backpack",250],["Tactical Backpack",300],["Alice Backpack",250],["Assault Backpack",250],["Hunting Backpack",200],["Leather Backpack",200],["Taloon Backpack",200],["Improvised Backpack",150],["Armband",100],["Gloves",100],["Sunglasses",100],["Binoculars",250]],
+"💊 Medical (We Buy — Suggested)": [["Bandage",100],["Bandage Dressing",100],["Tetracycline Pills",200],["Charcoal Tablets",150],["Multivitamin Pills",150],["Codeine Pills",150],["Morphine Injector",200],["Epinephrine Injector",200],["Saline Bag",250],["Blood Bag",250],["IV Start Kit",150],["Disinfectant",150],["Alcohol Tincture",150],["PO-X Antidote",500],["PO-X Vial",300],["PO-X Grenade",500],["PO-X Injection",400],["Medical Thermometer",100],["Surgical Kit",250],["Splint",150],["Cough Syrup",100],["Vitamin Bottle",150]],
+"🍎 Food & Drink (We Buy — Suggested)": [["Canned Beans",100],["Canned Spaghetti",100],["Canned Tuna",100],["Canned Sardines",100],["Canned Bacon",150],["Canned Peaches",100],["Canned unknown food",100],["Baked Beans",100],["Rice",100],["Pasta",100],["Powdered Milk",100],["Honey",150],["Jam",100],["Peanut Butter",100],["Chocolate",100],["Cereal",100],["Crackers",100],["Apple",50],["Pear",50],["Plum",50],["Banana",50],["Tomato",50],["Potato",50],["Pumpkin",100],["Pepper",50],["Cucumber",50],["Water Bottle",100],["Canteen",150],["Soda Can",50],["Energy Drink",100],["Kvass",100],["Beer",100]],
+"🦌 Hunting, Fishing & Nature (We Buy — Suggested)": [["Bear Pelt",1500],["Wolf Pelt",1000],["Deer Pelt",500],["Boar Pelt",500],["Fox Pelt",500],["Cow Pelt",500],["Sheep Pelt",400],["Goat Pelt",400],["Rabbit Pelt",300],["Chicken Feathers",100],["Animal Fat",250],["Bones",100],["Guts",100],["Fish Fillet",200],["Carp",200],["Mackerel",200],["Sardines",100],["Salmon",250],["Worms",50],["Fishing Hook",100],["Fishing Rod",250],["Fishing Net",200],["Garden Lime",150],["Plant Material",100],["Seeds",100],["Fertilizer",200],["Tobacco",250],["Cannabis Seeds",500],["Cannabis Crate",5000]],
+"📦 Miscellaneous & Valuables (We Buy — Suggested)": [["Book",5000],["Cigarettes",200],["Lighter",100],["Matches",100],["Petrol Can",250],["Gas Canister",150],["Battery",200],["Car Battery",400],["Truck Battery",500],["Headtorch",150],["Flashlight",100],["Road Flare",100],["Glow Stick",50],["Radio",200],["Handheld Transceiver",300],["Field Transceiver",500],["GPS Receiver",500],["Compass",150],["Map",100],["Alarm Clock",100],["Electronic Repair Kit",350],["Camera",200],["Christmas Lights",150],["Orienteering Compass",150],["Playing Cards",100],["Teddy Bear",100],["Sewing Kit",200],["Cooking Tripod",150],["Metal Cooking Pot",300],["Tripod",150],["Gun Cleaning Kit",250],["Camo Net",200]],
+"🚗 Vehicle Parts (We Buy — Suggested)": [["Spark Plug",250],["Car Radiator",300],["Car Battery",400],["Truck Battery",500],["Glow Plug",250],["Headlight Bulb",100],["Engine Oil",150],["Car Wheel",300],["Truck Wheel",400],["Hatchback Wheel",250],["Sedan Wheel",250],["Offroad Wheel",300],["Truck Wheel (Olga)",300],["Car Door",200],["Hatchback Door",200],["Sedan Door",200],["Offroad Door",250],["Truck Door",300],["Car Hood",200],["Car Trunk",200],["Hatchback Hood",200],["Sedan Hood",200],["Offroad Hood",250],["Truck Hood",300],["Fuel Canister",250],["Radiator",300],["Tire Repair Kit",350]]
+};
+const TYPE_SEARCH_ALIASES={
+"Wooden Plank":"WoodenPlank","Nail Box":"Nail","Metal Plate":"MetalPlate","Metal Wire":"MetalWire","Barbed Wire":"BarbedWire","Rope":"Rope","Duct Tape":"DuctTape","Tarp":"Tarp","Fence Kit":"FenceKit","Watchtower Kit":"WatchtowerKit","Flag Pole Kit":"FlagPoleKit","Combination Lock 3-Dial":"CombinationLock","Combination Lock 4-Dial":"CombinationLock","Camo Net":"CamoNet","Wooden Crate":"WoodenCrate","Sea Chest":"SeaChest","Barrel":"Barrel",
+"Hatchet":"Hatchet","Firefighter Axe":"FirefighterAxe","Splitting Axe":"SplittingAxe","Sledgehammer":"SledgeHammer","Pickaxe":"Pickaxe","Shovel":"Shovel","Crowbar":"Crowbar","Hammer":"Hammer","Hand Saw":"HandSaw","Hacksaw":"Hacksaw","Pliers":"Pliers","Wrench":"Wrench","Pipe Wrench":"PipeWrench","Screwdriver":"Screwdriver","Farming Hoe":"FarmingHoe","Electrical Repair Kit":"ElectricalRepairKit","Weapon Cleaning Kit":"WeaponCleaningKit","Sewing Kit":"SewingKit","Leather Sewing Kit":"LeatherSewingKit","Tire Repair Kit":"TireRepairKit","Epoxy Putty":"EpoxyPutty","Sharpening Stone":"SharpeningStone","Blowtorch":"Blowtorch","Frying Pan":"FryingPan","Cooking Pot":"CookingPot","Gas Stove":"PortableGasStove","Gas Canister":"GasCanister",
+"M4-A1":"M4A1","AKM":"AKM","AK-74":"AK74","AKS-74U":"AKS74U","M16-A2":"M16A2","KAM":"AKM","SK 59/66":"SKS","VSD":"SVD","M14":"M14","DMR":"DMR","CR-527":"CZ527","Tundra":"Winchester70","Sporter 22":"Sporter22","BK-18":"BK18","BK-133":"BK133","Vaiga":"Saiga","UMP-45":"UMP45","MP5-K":"MP5K","Mlock-91":"Mlock","FX-45":"FNX45","IJ-70":"IJ70","CR-75":"CR75","Kolt 1911":"Colt1911","MK II":"MKII","Crossbow":"Crossbow","Combat Knife":"CombatKnife","Machete":"Machete","Baseball Bat":"BaseballBat",
+
+"Spark Plug":"SparkPlug","Car Radiator":"CarRadiator","Car Battery":"CarBattery","Truck Battery":"TruckBattery","Glow Plug":"GlowPlug","Headlight Bulb":"HeadlightBulb","Engine Oil":"EngineOil","Car Wheel":"CarWheel","Fuel Canister":"FuelCanister"
+};
+let traderMode=null, traderCategory=null;
+function traderGroups(mode){
+ const isBuy=mode==='buy';
+ return Object.entries(TRADER).filter(([key])=>isBuy?!key.includes('We Buy'):key.includes('We Buy')).map(([key,items])=>{
+  const label=key.replace(/^[^\w]+\s*/, '').replace(/\s*\(We Sell\)$/,'').replace(/\s*\(We Buy[^)]*\)$/,'').replace(/^We Buy\s*—\s*/,'').trim();
+  return {key,label,items};
+ });
+}
+function worldEventsPage(){
+ return `<h3 class="tr-heading">🌍 World Events</h3><div class="note">Choose a console-friendly event. Your wallet is charged when an order is accepted, but the event is not live until an admin confirms deployment.</div><div id="worldEventContent"><div class="empty">Loading event shop…</div></div>`;
+}
+async function wireWorldEventsPage(){
+ const host=document.getElementById("worldEventContent"); if(!host)return;
+ try{
+  const r=await fetch("/api/world-events"),j=await r.json(); if(!r.ok)throw new Error(j.error||"Could not load event shop");
+  const cfg=j.config||{}, tiers=(cfg.lootTiers||[]).filter(x=>x.enabled);
+  const price=x=>Number.isInteger(Number(x))&&Number(x)>0?`£${num(x)}`:"Price to be confirmed";
+  const eventCard=(icon,title,desc,body)=>`<section class="box" style="--ac:#b35cff;--ac2:#b35cff2b;margin-top:10px"><header><span style="font-size:24px">${icon}</span><h2>${title}</h2></header><div class="bd">${desc}${body}</div></section>`;
+  let html="";
+  if(cfg.enabled?.loot!==false) html+=eventCard("🪂","Loot Airdrops","<div class='note'>Choose a package and see exactly what it is intended to contain. The 30-minute event window starts when staff actually deploy it.</div>",`<select class="inp" id="weLootTier">${tiers.map(t=>`<option value="${esc(t.id)}">${esc(t.name)} — ${price(t.price)}</option>`).join("")}</select><div class="note" id="weLootContents">${esc(tiers[0]?.package||tiers[0]?.description||"Package contents to be confirmed")}</div><button class="btn" id="weBuyLoot" ${!tiers.length?"disabled":""}>Order Loot Airdrop</button>`);
+  if(cfg.enabled?.horde!==false) html+=eventCard("🧟","Zombie Horde","<div class='note'>Choose the number of zombies and duration. Prices scale with horde size; the displayed duration price is for the maximum 200 zombies.</div>",`<label class="note">Zombie count: <b id="weZombieValue">80</b></label><input class="inp" id="weZombies" type="range" min="10" max="${Math.min(200,cfg.horde?.maxZombies||200)}" step="10" value="80"><select class="inp" id="weHordeDuration">${(cfg.horde?.durations||[10,20,30,45,60]).map(n=>`<option value="${n}">${n} minutes — max 200: ${price(cfg.horde?.prices?.[String(n)])}</option>`).join("")}</select><div class="note" id="weHordePrice"></div><button class="btn" id="weBuyHorde">Order Zombie Horde</button>`);
+  if(cfg.enabled?.gas!==false) html+=eventCard("☣️","Custom Gas Airdrop","<div class='note'>A custom contaminated-zone event using the DayZ gas-zone approach, subject to Xbox deployment capability.</div>",`<select class="inp" id="weGasDuration">${(cfg.gas?.durations||[10,20,30,45,60]).map(n=>`<option value="${n}">${n} minutes — ${price(cfg.gas?.prices?.[String(n)])}</option>`).join("")}</select><button class="btn" id="weBuyGas">Order Gas Airdrop</button>`);
+  if(!html)html='<div class="empty"><b>Events temporarily unavailable</b>Admins have disabled all event types.</div>';
+  const mine=j.orders||[];
+  host.innerHTML=`<div class="kv"><span>Wallet balance</span><b class="g">${j.balance==null?"Log in to view":`£${num(j.balance)}`}</b></div>${!j.gamertags?.length?`<div class="note">You must log in with Discord and link an Xbox gamertag before purchasing.</div><a class="btn" href="/api/auth/login">Login with Discord</a>`:`<label class="note">Purchase for linked Xbox gamertag</label><select class="inp" id="weGamertag">${j.gamertags.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join("")}</select>`}${html}<section class="box" style="--ac:#2f8cff;--ac2:#2f8cff2b;margin-top:12px"><header>📋 Your Event Orders</header><div class="bd">${mine.length?mine.map(o=>`<div class="r" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(o.event)}</b><small class="t" style="display:block;text-align:left">${esc(o.id)} · £${num(o.price)}</small></span><b>${esc(o.status)}</b></div>`).join(""):'<div class="empty">No event orders yet.</div>'}</div></section><div class="note" id="weMessage"></div>`;
+  const msg=document.getElementById("weMessage");
+  const buy=async(payload,summary,cost)=>{payload.gamertag=document.getElementById("weGamertag")?.value||"";if(!confirm(`Confirm your ${summary}?\nWallet cost: ${cost}.\nThis submits an order for admin review; it does not deploy the event immediately.`))return;const b=[...host.querySelectorAll("button")].find(x=>x.id?.startsWith("weBuy")&& !x.disabled);if(b)b.disabled=true;if(msg)msg.textContent="Submitting order…";try{const rr=await fetch("/api/world-events/purchase",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)}),jj=await rr.json();if(!rr.ok)throw new Error(jj.error||"Purchase failed");const success=`Order ${jj.order.id} received. It is awaiting admin review; the event is not deployed yet.`;await wireWorldEventsPage();const refreshedMessage=document.getElementById("weMessage");if(refreshedMessage)refreshedMessage.textContent=success}catch(e){if(msg)msg.textContent=e.message}finally{if(b)b.disabled=false}};
+  const lootSelect=document.getElementById("weLootTier");
+  const showLoot=()=>{const t=tiers.find(x=>x.id===lootSelect?.value);const box=document.getElementById("weLootContents");if(box)box.textContent=t?.package||t?.description||"Package contents to be confirmed"};
+  lootSelect?.addEventListener("change",showLoot);showLoot();
+  document.getElementById("weBuyLoot")?.addEventListener("click",()=>{const tier=tiers.find(t=>t.id===document.getElementById("weLootTier").value);buy({type:"loot",tier:tier?.id},tier?.name||"loot airdrop",price(tier?.price))});
+  const slider=document.getElementById("weZombies"),durationSelect=document.getElementById("weHordeDuration");
+  const hordeCost=()=>{const zombies=Number(slider?.value||80),duration=Number(durationSelect?.value||10),maxPrice=Number(cfg.horde?.prices?.[String(duration)]);return Number.isFinite(maxPrice)&&maxPrice>0?Math.ceil(maxPrice*zombies/200):null};
+  const showHorde=()=>{if(!slider)return;document.getElementById("weZombieValue").textContent=slider.value;const cost=hordeCost(),box=document.getElementById("weHordePrice");if(box)box.textContent=cost?`Your price: £${num(cost)} (maximum 200 zombies: £${num(cfg.horde.prices[String(durationSelect.value)])})`:"Price not configured"};
+  slider?.addEventListener("input",showHorde);durationSelect?.addEventListener("change",showHorde);showHorde();
+  document.getElementById("weBuyHorde")?.addEventListener("click",()=>{const zombies=Number(slider.value),duration=Number(durationSelect.value),cost=hordeCost();buy({type:"horde",zombies,duration},`${zombies}-zombie horde for ${duration} minutes`,cost==null?"price not configured":`£${num(cost)}`)});
+  document.getElementById("weBuyGas")?.addEventListener("click",()=>{const duration=Number(document.getElementById("weGasDuration").value);buy({type:"gas",duration},`gas airdrop for ${duration} minutes`,price(cfg.gas?.prices?.[String(duration)]))});
+ }catch(e){host.innerHTML=`<div class="toast">${esc(e.message)}</div>`}
+}
+async function adminWorldEventsPage(){
+ if(!me?.admin)return `<section class="box"><div class="toast">Admins only.</div></section>`;
+ let j;try{const r=await fetch("/api/world-events"),v=await r.json();if(!r.ok)throw new Error(v.error||"Unable to load admin data");j=v}catch(e){return `<section class="box"><div class="toast">${esc(e.message)}</div></section>`}
+ const c=j.config||{},orders=j.adminOrders||[];
+ const priceInput=(id,value)=>`<input class="inp" type="number" min="0" step="1" id="${id}" value="${value??""}" placeholder="Set price in wallet £">`;
+ return `<section class="box" style="--ac:#b35cff;--ac2:#b35cff2b"><header>⚙️ World Events Administration</header><div class="bd"><div class="note">Set wallet prices and manage orders. Deployment is recorded manually until Xbox spawning automation is verified.</div><div class="kv"><b>Enable loot airdrops</b><input type="checkbox" id="weEnableLootType" ${c.enabled?.loot!==false?"checked":""}></div><div class="kv"><b>Enable zombie hordes</b><input type="checkbox" id="weEnableHordeType" ${c.enabled?.horde!==false?"checked":""}></div><div class="kv"><b>Enable gas airdrops</b><input type="checkbox" id="weEnableGasType" ${c.enabled?.gas!==false?"checked":""}></div><h3 class="tr-heading">Loot airdrop tiers</h3>${(c.lootTiers||[]).map(t=>`<div class="kv"><b>${esc(t.name)}</b><label><input type="checkbox" id="weEnableLoot_${t.id}" ${t.enabled?"checked":""}> Enabled</label></div><div class="note">Package preview: ${esc(t.package||t.description||"")}</div>${priceInput("wePriceLoot_"+t.id,t.price)}`).join("")}<h3 class="tr-heading">Zombie horde prices</h3><div class="note">Set each price for the maximum 200 zombies. Smaller hordes are charged proportionally (for example, 100 zombies costs half the 200-zombie price).</div>${[10,20,30,45,60].map(n=>`<label class="note">${n} minutes · 200 zombies</label>${priceInput("weHorde_"+n,c.horde?.prices?.[String(n)])}`).join("")}<label class="note">Maximum zombies (10–200)</label><input class="inp" id="weHordeMax" type="number" min="10" max="200" step="10" value="${c.horde?.maxZombies||200}"><h3 class="tr-heading">Gas airdrop duration prices</h3>${[10,20,30,45,60].map(n=>`<label class="note">${n} minutes</label>${priceInput("weGas_"+n,c.gas?.prices?.[String(n)])}`).join("")}<button class="btn" id="weSaveConfig">Save World Events Settings</button><div class="note" id="weAdminMsg"></div></div></section><section class="box" style="--ac:#ff8b3d;--ac2:#ff8b3d2b"><header>📋 Event Order Queue (${orders.length})</header><div class="bd">${orders.length?orders.map(o=>`<article style="padding:12px 0;border-top:1px solid #ffffff14"><b>${esc(o.event)}</b> · £${num(o.price)}<div class="note">${esc(o.id)} · ${esc(o.gamertag)} · ${new Date(o.created).toLocaleString("en-GB")}<br>${esc(o.status)} · ${esc(o.paymentStatus)}${o.details?`<br>Details: ${esc(JSON.stringify(o.details))}`:""}${o.history?.length?`<br><br><b>Status history</b><br>${o.history.slice(-8).map(h=>`${esc(h.status)} — ${new Date(h.at).toLocaleString("en-GB")} (${esc(h.by)})`).join("<br>")}`:""}</div><textarea class="inp" rows="2" id="weNote_${esc(o.id)}" placeholder="Admin notes">${esc(o.adminNotes||"")}</textarea><select class="inp" id="weStatus_${esc(o.id)}">${["Pending","Approved","Queued","Deploying","Deployed","Rejected","Refunded","Failed"].map(x=>`<option ${o.status===x?"selected":""}>${x}</option>`).join("")}</select><button class="btn" data-we-order="${esc(o.id)}">Update order</button></article>`).join(""):'<div class="empty">No orders have been placed.</div>'}</div></section><section class="box"><header>Deployment limitation</header><div class="bd"><div class="note">Changing an order to Deployed records an admin confirmation only. It does not spawn anything on the Xbox server. Do not mark an event deployed until it has actually been created in-game.</div></div></section>`;
+}
+async function wireAdminWorldEvents(){
+ document.getElementById("weSaveConfig")?.addEventListener("click",async()=>{const get=id=>document.getElementById(id)?.value;const body={enabled:{loot:document.getElementById("weEnableLootType").checked,horde:document.getElementById("weEnableHordeType").checked,gas:document.getElementById("weEnableGasType").checked},lootTiers:{},horde:{prices:{},maxZombies:get("weHordeMax")},gas:{prices:{}}};for(const id of ["standard","military","elite"])body.lootTiers[id]={price:get("wePriceLoot_"+id),enabled:document.getElementById("weEnableLoot_"+id)?.checked};for(const n of [10,20,30,45,60]){body.horde.prices[String(n)]=get("weHorde_"+n);body.gas.prices[String(n)]=get("weGas_"+n)}const msg=document.getElementById("weAdminMsg");try{const r=await fetch("/api/admin/world-events/config",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(body)}),j=await r.json();if(!r.ok)throw new Error(j.error||"Save failed");msg.textContent="World Events settings saved."}catch(e){msg.textContent=e.message}});
+ document.querySelectorAll("[data-we-order]").forEach(b=>b.addEventListener("click",async()=>{const id=b.dataset.weOrder,notes=document.getElementById("weNote_"+id).value,status=document.getElementById("weStatus_"+id).value;if(["Rejected","Refunded","Failed"].includes(status)&&!confirm("This status will refund the player's wallet. Continue?"))return;b.disabled=true;try{const r=await fetch("/api/admin/world-events/orders/"+encodeURIComponent(id),{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({status,notes})}),j=await r.json();if(!r.ok)throw new Error(j.error||"Update failed");await renderSpecialPage()}catch(e){alert(e.message)}finally{b.disabled=false}}));
+}
+
+function traderPage(){
+ const groups=traderMode&&traderMode!=="world"?traderGroups(traderMode):[];
+ const selected=traderCategory?groups.find(g=>g.key===traderCategory):null;
+ const back=traderMode?(traderCategory?`<button class="btn tr-back" id="trBack">← Back to categories</button>`:`<button class="btn tr-back" id="trBack">← Back to Buy / Sell / World Events</button>`):'';
+ const header=`<section class="box trader-shell" style="--ac:var(--pur);--ac2:#b35cff2b"><header>${IC.coin}<h2>Trader</h2></header><div class="bd trader-body">`;
+ const close=`</div></section>`;
+ if(!traderMode)return header+`<div class="note">Choose what you want to do at the trader.</div><div class="tr-choice-grid"><button class="tr-choice" id="trChooseBuy"><span class="tr-choice-icon">🛒</span><b>BUY ITEMS</b><small>Browse trader stock</small></button><button class="tr-choice" id="trChooseSell"><span class="tr-choice-icon">💷</span><b>SELL ITEMS</b><small>Sell loot for £</small></button><button class="tr-choice" id="trChooseWorld"><span class="tr-choice-icon">🌍</span><b>WORLD EVENTS</b><small>Loot airdrops, zombie hordes and gas airdrops</small></button></div>`+close;
+ if(traderMode==="world")return header+back+worldEventsPage()+close;
+ if(!traderCategory)return header+back+`<h3 class="tr-heading">${traderMode==='buy'?'🛒 Buy Categories':'💷 Sell Categories'}</h3><input class="inp" id="trCategorySearch" placeholder="🔎 Search categories…"><div id="trCategories" class="tr-category-list">${groups.map(g=>`<button class="btn trcat tr-category" data-cat="${esc(g.key)}" data-label="${esc(g.label.toLowerCase())}">${esc(g.label)}<span>›</span></button>`).join('')}</div>`+close;
+ if(!selected)return header+back+`<div class="empty">Category not found.</div>`+close;
+ return header+back+`<h3 class="tr-heading">${esc(selected.label)}</h3><div class="note">${traderMode==='buy'?'Items available to purchase':'Items we buy from players'}. Search within this category.</div><input class="inp" id="trSearch" placeholder="🔎 Search items or DayZ type/classname…"><div id="trNoResults" class="empty" style="display:none"><b>No matching items</b>Try a shorter search or another item name.</div><div id="trItems">${selected.items.filter(x=>Array.isArray(x)&&typeof x[0]==='string').map(x=>`<div class="r trrow tr-row" data-search="${esc((x[0]+" "+selected.key+" "+(x[2]||"")+" "+(TYPE_SEARCH_ALIASES[x[0]]||"")).toLowerCase())}" style="grid-template-columns:minmax(0,1fr) auto"><span class="n">${esc(x[0])}${x[2]?`<small class="t" style="display:block;text-align:left;white-space:normal">${esc(x[2])}</small>`:''}</span><b class="${traderMode==='sell'?'g':'cnt'}">${traderMode==='sell'?'We pay ':'Price '}£${num(x[1])}</b></div>`).join('')}</div>`+close;
+}
+function wireTraderPage(){
+ document.getElementById('trChooseBuy')?.addEventListener('click',()=>{traderMode='buy';traderCategory=null;renderSpecialPage()});
+ document.getElementById('trChooseSell')?.addEventListener('click',()=>{traderMode='sell';traderCategory=null;renderSpecialPage()});
+ document.getElementById('trChooseWorld')?.addEventListener('click',()=>{traderMode='world';traderCategory=null;renderSpecialPage()});
+ document.getElementById('trBack')?.addEventListener('click',()=>{if(traderCategory)traderCategory=null;else traderMode=null;renderSpecialPage()});
+ document.querySelectorAll('.trcat').forEach(b=>b.addEventListener('click',()=>{traderCategory=b.dataset.cat;renderSpecialPage()}));
+ const catSearch=document.getElementById('trCategorySearch');catSearch?.addEventListener('input',()=>{const term=catSearch.value.trim().toLowerCase();document.querySelectorAll('.trcat').forEach(b=>b.style.display=b.dataset.label.includes(term)?'flex':'none')});
+ const q=document.getElementById('trSearch');q?.addEventListener('input',()=>{const term=q.value.trim().toLowerCase();let visible=0;document.querySelectorAll('#trItems .trrow').forEach(r=>{const show=!term||r.dataset.search.includes(term)||r.textContent.toLowerCase().includes(term);r.style.display=show?'grid':'none';if(show)visible++});const no=document.getElementById('trNoResults');if(no)no.style.display=visible?'none':'block'});
+ if(traderMode==='world')wireWorldEventsPage();
+}
+
+let bountyData=null;
+async function bountyPage(){
+ let content=`<div class="empty">Loading bounty board…</div>`;
+ try{bountyData=await fetch("/api/bounties").then(r=>r.json());const active=(bountyData.bounties||[]).filter(b=>b.status==="active"),claims=bountyData.claims||[];
+ content=active.length?active.map(b=>`<section class="box" style="--ac:#ff8b3d;--ac2:#ff8b3d2b"><header>${IC.skull}<h2>WANTED: ${esc(b.target)}</h2><span class="cnt" style="margin-left:auto">£${num(b.reward)}</span></header><div class="bd"><div class="note">Bounty ${esc(b.id)} · ${esc(b.reason)}${b.expiresAt?` · Expires ${new Date(b.expiresAt).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}`:""}</div>${me?`<textarea class="inp" id="ev-${esc(b.id)}" rows="3" placeholder="Evidence details or link to proof"></textarea><button class="btn" data-act="bclaim" data-bounty="${esc(b.id)}">Submit Claim</button>`:`<a class="btn" href="/api/auth/login">Login with Discord to claim</a>`}</div></section>`).join(""): `<section class="box"><div class="empty"><b>No active bounties</b>Check back later for new targets.</div></section>`;
+ if(claims.length) content+=`<section class="box" style="--ac:#b35cff;--ac2:#b35cff2b"><header>${IC.pulse}<h2>Your Claims</h2></header><div class="bd">${claims.map(c=>`<div class="r" style="grid-template-columns:1fr auto"><span>Claim ${esc(c.id)} · Bounty ${esc(c.bountyId)}</span><b>${esc(c.status)}</b></div>`).join("")}</div></section>`;
+ }catch{content=`<div class="toast">Unable to load bounty board. Please refresh.</div>`}
+ return `<section class="box" style="--ac:#ff8b3d;--ac2:#ff8b3d2b"><header>${IC.skull}<h2>Bounty Board</h2></header><div class="bd"><div class="note">Use this page to view active targets and submit evidence for review. Rewards are paid into your AuthenticZ wallet when staff approve a claim.</div>${me?.admin?`<button class="btn" data-bounty-admin="1" style="border-color:#8b4d21;background:#28170e;color:#ffbd7a">＋ CREATE BOUNTY (admin)</button>`:""}</div></section>${content}`;
+}
+let factionRows=[];
+async function factionsPage(){
+ const grid=document.getElementById("grid");
+ try{const r=await fetch("/api/factions"),j=await r.json();if(!r.ok)throw new Error(j.error||"Could not load factions");factionRows=j.factions||[]}
+ catch(e){return `<section class="box"><header>🛡️ Factions</header><div class="bd"><div class="toast">${esc(e.message)}</div></div></section>`}
+ const cards=factionRows.length?factionRows.map(f=>`<section class="box" style="--ac:#b35cff;--ac2:#b35cff2b"><header>🛡️ ${esc(f.name)}</header><div class="bd"><div style="display:flex;gap:14px;align-items:flex-start"><img src="${f.flagData}" alt="${esc(f.name)} flag" style="width:104px;height:104px;object-fit:cover;border-radius:12px;border:1px solid #ffffff30"><div style="min-width:0;flex:1"><b>${esc(f.name)}</b><div class="note">Leader: ${esc(f.leader)}</div><div class="note">${(f.members||[]).length} members</div></div></div>${f.description?`<p class="note">${esc(f.description)}</p>`:""}<div class="note" style="padding-top:10px"><b>Members</b></div>${(f.members||[]).map(m=>`<div class="r"><span class="n">${esc(m)}</span></div>`).join("")}${me?.admin?`<div style="display:flex;gap:8px;padding-top:10px"><button class="btn" data-fedit="${esc(f.id)}">Edit</button><button class="btn" data-fdiscord="${esc(f.id)}">${f.hasDiscord?"Resync Discord access":"Create Discord channel"}</button><button class="btn" data-fdelete="${esc(f.id)}" style="background:#5b2028">Delete</button></div>`:""}</div></section>`).join(""):`<section class="box"><div class="bd">${empty("No factions have been created yet","Check back when the admins establish their groups.")}</div></section>`;
+ const admin=me?.admin?`<section class="box" style="--ac:#b35cff;--ac2:#b35cff2b"><header>＋ Create a faction</header><div class="bd"><input class="inp" id="fName" placeholder="Faction name" maxlength="48"><input class="inp" id="fLeader" placeholder="Faction leader gamertag" maxlength="32"><textarea class="inp" id="fDesc" rows="2" placeholder="Short faction description (optional)"></textarea><textarea class="inp" id="fMembers" rows="5" placeholder="Members — one gamertag per line"></textarea><label class="note" style="display:block;padding:8px 0">Faction flag image (PNG, JPG or WebP)</label><input class="inp" id="fFlag" type="file" accept="image/png,image/jpeg,image/webp"><img id="fPreview" style="display:none;width:112px;height:112px;object-fit:cover;border-radius:12px;margin-top:8px"><label class="note" style="display:block;padding:8px 0"><input type="checkbox" id="fDiscord" checked style="width:auto;margin-right:8px">Also create a private Discord channel and role. Members who have linked their gamertag are added automatically; base alerts can go to that channel.</label><button class="btn" id="fCreate">Create faction and post to Discord</button><div class="note" id="fMsg"></div></div></section>`:"";
+ return `<section class="box" style="--ac:#b35cff;--ac2:#b35cff2b"><header>🛡️ Faction Directory</header><div class="bd"><div class="note">Browse the recognised factions of AuthenticZ, their flags, leaders and members.</div></div></section>${admin}${cards}`;
+}
+async function wireFactions(){
+ const file=document.getElementById("fFlag"),preview=document.getElementById("fPreview"),msg=document.getElementById("fMsg");let flagData="";
+ file?.addEventListener("change",()=>{const f=file.files?.[0];if(!f)return;if(f.size>1000000){msg.textContent="Please choose an image smaller than 1 MB.";file.value="";return}const rd=new FileReader();rd.onload=()=>{flagData=String(rd.result);preview.src=flagData;preview.style.display="block"};rd.readAsDataURL(f)});
+ document.getElementById("fCreate")?.addEventListener("click",async()=>{msg.textContent="Creating faction and sending to Discord…";const payload={name:document.getElementById("fName").value,leader:document.getElementById("fLeader").value,description:document.getElementById("fDesc").value,members:document.getElementById("fMembers").value,flagData,createDiscordAccess:document.getElementById("fDiscord")?.checked!==false};try{const r=await fetch("/api/admin/factions",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)}),j=await r.json();msg.textContent=j.message||j.error||"Done";if(r.ok){document.getElementById("fName").value="";document.getElementById("fLeader").value="";document.getElementById("fDesc").value="";document.getElementById("fMembers").value="";file.value="";flagData="";preview.style.display="none";await renderSpecialPage()}}catch{msg.textContent="Network error. Please try again."}});
+ document.querySelectorAll("[data-fedit]").forEach(btn=>btn.addEventListener("click",()=>{const f=factionRows.find(x=>x.id===btn.dataset.fedit);if(!f)return;const name=prompt("Faction name",f.name);if(name===null)return;const leader=prompt("Leader gamertag",f.leader);if(leader===null)return;const description=prompt("Description",f.description||"");if(description===null)return;const members=prompt("Members — separate each gamertag with a new line",(f.members||[]).join("\n"));if(members===null)return;const pick=document.createElement("input");pick.type="file";pick.accept="image/png,image/jpeg,image/webp";pick.onchange=async()=>{let flagData=f.flagData;if(pick.files?.[0]){const file=pick.files[0];if(file.size>1000000){alert("Choose an image under 1 MB.");return}flagData=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(file)})}const r=await fetch("/api/admin/factions/"+encodeURIComponent(f.id),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({name,leader,description,members,flagData})}),j=await r.json();alert(j.message||j.error||"Done");if(r.ok)await renderSpecialPage()};pick.click()}));
+ document.querySelectorAll("[data-fdelete]").forEach(btn=>btn.addEventListener("click",async()=>{const f=factionRows.find(x=>x.id===btn.dataset.fdelete);if(!f||!confirm(`Delete ${f.name}? This removes its Discord post, and its private channel and role if it has them.`))return;const r=await fetch("/api/admin/factions/"+encodeURIComponent(f.id),{method:"DELETE"}),j=await r.json();alert(j.message||j.error||"Done");if(r.ok)await renderSpecialPage()}));
+ document.querySelectorAll("[data-fdiscord]").forEach(btn=>btn.addEventListener("click",async()=>{btn.disabled=true;const old=btn.textContent;btn.textContent="Working…";try{const r=await fetch("/api/admin/factions/"+encodeURIComponent(btn.dataset.fdiscord)+"/discord",{method:"POST"}),j=await r.json();alert(j.message||j.error||"Done");if(r.ok)await renderSpecialPage()}catch{alert("Network error. Please try again.")}btn.disabled=false;btn.textContent=old}));
+}
+let adminSection="overview";
+function adminPortalShell(){return `<section class="box" style="--ac:#b35cff;--ac2:#b35cff2b"><header>🛠️ <h2>Admin Portal</h2></header><div class="bd"><div class="note">All current staff controls are grouped here. Choose a section below.</div><div class="admin-tabs">${[["overview","Overview"],["control","Server Control"],["heatmap","Heatmap"],["builds","Builds"],["players","Players & Wallet"],["events","World Events"],["factions","Factions"],["bounties","Bounties"],["basepings","Base Pings"]].map(([k,v])=>`<button type="button" class="${adminSection===k?"on":""}" data-admin-section="${k}">${v}</button>`).join("")}</div><div id="adminPanel"><div class="empty">Loading admin tools…</div></div></div></section>`}
+function adminPlayersPanel(){const inp=(id,ph)=>`<input class="inp" id="${id}" placeholder="${ph}" autocomplete="off">`;return `<section class="box" style="--ac:#2f8cff;--ac2:#2f8cff2b"><header>👤 <h2>Player & Wallet Tools</h2></header><div class="bd"><div class="note">Adjust balances, look up a player's balance, unlink a gamertag or register Discord commands. These actions are protected by the existing server-side admin check.</div>${inp("aw","Gamertag or Discord ID")}${inp("aa","Amount (minus to deduct)")}${inp("an","Note, e.g. Trader purchase")}<button class="btn" data-act="adjust">Apply balance adjustment</button><button class="btn" data-act="lookup">Look up balance</button><button class="btn" data-act="aunlink">Unlink gamertag</button><button class="btn" data-act="register">Register Discord commands</button><div class="note" id="amsg"></div></div></section>`}
+async function renderBasePingsPanel(panel){
+ let j;try{const r=await fetch("/api/admin/base-pings"),v=await r.json();if(!r.ok)throw new Error(v.error||"Could not load base ping settings");j=v}catch(e){panel.innerHTML=`<div class="toast">${esc(e.message)}</div>`;return}
+ const bases=j.bases||[],factions=j.factions||[],channels=j.channels||[],editing=window.basePingEditing||null,selected=bases.find(b=>b.id===editing)||null;
+ const channelOptions=channels.map(c=>`<option value="${esc(c.id)}" ${selected&&!selected.useFactionChannel&&selected.channelId===c.id?"selected":""}>#${esc(c.name)}</option>`).join("");
+ panel.innerHTML=`<section class="box" style="--ac:#ff8b3d;--ac2:#ff8b3d2b"><header>📡 <h2>Base Ping Configuration</h2></header><div class="bd">
+ <div class="kv"><span>Discord channel connection</span><b class="${j.discordConnected?"g":""}">${j.discordConnected?"CONNECTED":"NOT CONFIGURED"}</b></div>
+ ${j.discordError?`<div class="toast">${esc(j.discordError)}</div>`:`<div class="note">Connected to your Discord server. Choose a different text channel for each faction base if you want.</div>`}
+ <div class="note">Player locations come from Nitrado's DayZ PlayerList admin-log snapshots. Nitrado records these approximately every 5 minutes, so alerts can be delayed by up to about 5 minutes. This is not instant tracking.</div>
+ <div class="note"><b>Required Nitrado setting:</b> open Settings → General → Base settings and enable <b>Log Playerlist</b> (also called Player List Logging). Save and restart the server. The website reads the coordinates from the ADM log; it does not install anything on your Xbox server.</div>
+ <h3 class="tr-heading">${selected?"Edit base detection":"Add a base detection"}</h3>
+ <label class="note">Base name</label><input class="inp" id="bpName" maxlength="48" placeholder="e.g. Northern Fortress" value="${esc(selected?.name||"")}">
+ <label class="note">Owning faction (members of this faction are ignored)</label><select class="inp" id="bpFaction"><option value="">Choose faction</option>${factions.map(f=>`<option value="${esc(f.id)}" ${selected?.factionId===f.id?"selected":""}>${esc(f.name)}</option>`).join("")}</select>
+ <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px"><div><label class="note">Base X coordinate</label><input class="inp" id="bpX" type="number" min="0" max="15360" step="0.1" placeholder="X" value="${selected?.x??""}"></div><div><label class="note">Base Z coordinate</label><input class="inp" id="bpZ" type="number" min="0" max="15360" step="0.1" placeholder="Z" value="${selected?.z??""}"></div></div>
+ <label class="note">Detection radius in metres</label><input class="inp" id="bpRadius" type="number" min="25" max="3000" step="25" value="${selected?.radius??500}">
+ <label class="note">Where alerts go</label><select class="inp" id="bpChannel"><option value="" ${(!selected||selected.useFactionChannel)?"selected":""}>The faction's private channel (automatic, pings the faction)</option>${channelOptions}</select><div class="note">Leave this on automatic and the alert goes to the private Discord channel made for the faction, so only its members see it. The faction needs a private channel first: use <b>Discord access</b> on the Factions page.</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bpSave" ${!j.discordConnected||!factions.length?"disabled":""}>${selected?"Save base changes":"Add base ping"}</button>${selected?`<button class="btn" id="bpCancel" style="background:#444">Cancel edit</button>`:""}</div><div class="note" id="bpMessage"></div>
+ </div></section>
+ <section class="box"><header>🏠 Configured base zones (${bases.length})</header><div class="bd">${bases.length?bases.map(b=>`<article style="padding:12px 0;border-bottom:1px solid #ffffff16"><b>${esc(b.name)}</b><div class="note">Faction: ${esc(b.factionName)} · X ${b.x}, Z ${b.z} · Radius ${b.radius}m<br>Discord: #${esc(b.channelName||"unknown")}${b.useFactionChannel?" (faction's private channel)":""} · ${b.enabled===false?"Disabled":"Enabled"}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-bp-edit="${esc(b.id)}">Edit</button><button class="btn" data-bp-test="${esc(b.channelId)}">Test Discord ping</button><button class="btn" data-bp-delete="${esc(b.id)}" style="background:#5b2028">Delete</button></div></article>`).join(""):'<div class="empty">No base zones configured yet. Add the first one above.</div>'}</div></section>
+ <section class="box"><header>📶 Detection monitor</header><div class="bd"><div class="kv"><span>Last monitor check</span><b>${j.monitor?.lastScan?new Date(j.monitor.lastScan).toLocaleString("en-GB"):"Waiting for first run"}</b></div><div class="kv"><span>Last PlayerList snapshot</span><b>${j.monitor?.lastSnapshot?esc(j.monitor.lastSnapshot):"Not received yet"}</b></div>${j.monitor?.lastError?`<div class="toast">${esc(j.monitor.lastError)}</div>`:'<div class="note">No current monitor error reported.</div>'}</div></section>
+ <section class="box"><header>🔔 Recent base alerts</header><div class="bd">${(j.history||[]).length?j.history.map(h=>`<div class="r"><span><b>${esc(h.player||"Unknown")}</b><small class="t" style="display:block;text-align:left">${esc(h.baseName||"")} · ${h.distance??"?"}m · ${h.status||"sent"}</small></span><small>${h.at?new Date(h.at).toLocaleString("en-GB"):""}</small></div>`).join(""):'<div class="empty">No intrusion alerts recorded yet.</div>'}</div></section>
+ <section class="box"><header>🔐 Discord bot connection setup</header><div class="bd"><div class="note">To load channel names and send alerts, add these two server-side secrets in your Cloudflare Worker settings. Never put the bot token in the website code.</div><code>DISCORD_BOT_TOKEN</code><br><code>DISCORD_GUILD_ID</code><div class="note">Invite your Discord bot to your server with View Channels and Send Messages permissions. The token remains encrypted in Cloudflare and is never sent to the browser.</div></div></section>`;
+ const message=document.getElementById("bpMessage"),get=id=>document.getElementById(id)?.value;
+ document.getElementById("bpSave")?.addEventListener("click",async()=>{const payload={name:get("bpName"),factionId:get("bpFaction"),x:get("bpX"),z:get("bpZ"),radius:get("bpRadius"),channelId:get("bpChannel")};const url=selected?`/api/admin/base-pings/${encodeURIComponent(selected.id)}`:"/api/admin/base-pings";const method=selected?"PUT":"POST";try{const r=await fetch(url,{method,headers:{"content-type":"application/json"},body:JSON.stringify(payload)}),v=await r.json();if(!r.ok)throw new Error(v.error||"Could not save base");window.basePingEditing=null;await renderBasePingsPanel(panel)}catch(e){message.textContent=e.message}});
+ document.getElementById("bpCancel")?.addEventListener("click",()=>{window.basePingEditing=null;renderBasePingsPanel(panel)});
+ panel.querySelectorAll("[data-bp-edit]").forEach(b=>b.addEventListener("click",()=>{window.basePingEditing=b.dataset.bpEdit;renderBasePingsPanel(panel)}));
+ panel.querySelectorAll("[data-bp-test]").forEach(b=>b.addEventListener("click",async()=>{b.disabled=true;try{const r=await fetch("/api/admin/base-pings/test",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({channelId:b.dataset.bpTest})}),v=await r.json();if(!r.ok)throw new Error(v.error||"Test failed");alert("Test message sent to Discord.")}catch(e){alert(e.message)}finally{b.disabled=false}}));
+ panel.querySelectorAll("[data-bp-delete]").forEach(b=>b.addEventListener("click",async()=>{const base=bases.find(x=>x.id===b.dataset.bpDelete);if(!base||!confirm(`Delete base ping for ${base.name}?`))return;const r=await fetch(`/api/admin/base-pings/${encodeURIComponent(base.id)}`,{method:"DELETE"}),v=await r.json();if(!r.ok){alert(v.error||"Delete failed");return}await renderBasePingsPanel(panel)}));
+}
+
+const bdate=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),dateToMs=v=>v?new Date(v+"T23:59:59").getTime():null,toDateInput=t=>t?new Date(t).toLocaleDateString("en-CA"):"";
+async function bApi(method,url,body){const r=await fetch(url,{method,headers:{"content-type":"application/json"},body:body?JSON.stringify(body):undefined}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Request failed");return j}
+async function renderBountiesAdmin(panel){
+ const j=await bApi("GET","/api/admin/bounties"),B=j.bounties||[],C=j.claims||[],P=j.payouts||[],active=B.filter(b=>b.status==="active"),pending=C.filter(c=>c.status==="pending"),byId=Object.fromEntries(B.map(b=>[b.id,b])),paid=P.filter(x=>x.state==="paid");
+ const inp=(id,ph,m="")=>`<input class="inp" id="${id}" placeholder="${ph}" autocomplete="off" ${m}>`;
+ panel.innerHTML=`<section class="box" style="--ac:#ff8b3d;--ac2:#ff8b3d2b"><header>🎯 <h2>Create bounty</h2></header><div class="bd">${inp("bnTarget","Target Xbox gamertag",'maxlength="20"')}${inp("bnReward","Reward in wallet £",'inputmode="numeric"')}<textarea class="inp" id="bnReason" rows="2" placeholder="Reason / description" maxlength="300"></textarea><label class="note" style="display:block">Optional expiry date (leave empty for no expiry)</label><input class="inp" id="bnExpiry" type="date"><button class="btn" id="bnCreate">Publish bounty to the public Bounties page</button><div class="note" id="bnMsg"></div></div></section>
+ <section class="box" style="--ac:#35e618;--ac2:#35e6182b"><header>📋 <h2>Active bounties (${active.length})</h2></header><div class="bd">${active.length?active.map(b=>`<div class="r" style="grid-template-columns:1fr;gap:6px"><div><b>${esc(b.target)}</b> · <span class="g">£${num(b.reward)}</span> <span class="t">#${esc(b.id)}</span></div><div class="note" style="padding:0">${esc(b.reason)}${b.expiresAt?` · expires ${bdate(b.expiresAt)}`:" · no expiry"}</div><div style="display:flex;gap:6px"><button class="btn" style="margin:0" data-bn-edit="${esc(b.id)}">Edit</button><button class="btn" style="margin:0" data-bn-cancel="${esc(b.id)}">Cancel</button></div></div>`).join(""):`<div class="empty">No active bounties</div>`}</div></section>
+ <section class="box" style="--ac:#f5c542;--ac2:#f5c5422b"><header>🕵️ <h2>Pending claims (${pending.length})</h2></header><div class="bd">${pending.length?pending.map(c=>{const b=byId[c.bountyId];return `<div class="r" style="grid-template-columns:1fr;gap:6px"><div><b>${esc(c.gamertag)}</b> claims <b>${esc(b?.target||c.bountyId)}</b> · <span class="g">${b?"£"+num(b.reward):"?"}</span> <span class="t">claim ${esc(c.id)}</span></div><div class="note" style="padding:0;overflow-wrap:anywhere">${esc(c.evidence)}</div><div style="display:flex;gap:6px"><button class="btn" style="margin:0" data-bn-approve="${esc(c.id)}">Approve &amp; pay wallet</button><button class="btn" style="margin:0" data-bn-reject="${esc(c.id)}">Reject</button></div></div>`}).join(""):`<div class="empty">No claims waiting</div>`}</div></section>
+ <section class="box" style="--ac:#2f8cff;--ac2:#2f8cff2b"><header>🏁 <h2>Completed &amp; payouts (${paid.length})</h2></header><div class="bd">${paid.length?paid.map(x=>`<div class="r" style="grid-template-columns:minmax(0,1fr) auto"><span class="n">${esc(x.gamertag)} claimed ${esc(x.target||x.bountyId)}</span><span class="g">£${num(x.amount)}</span><span class="t" style="grid-column:1/-1;text-align:left">${bdate(x.t)} · claim ${esc(x.claimId)} · paid to wallet</span></div>`).join(""):`<div class="empty">No payouts yet</div>`}</div></section>
+ <section class="box" style="--ac:#aeb0bf;--ac2:#aeb0bf2b"><header>🗂️ <h2>Cancelled &amp; expired</h2></header><div class="bd">${B.filter(b=>b.status==="cancelled"||b.status==="expired").map(b=>`<div class="r" style="grid-template-columns:minmax(0,1fr) auto"><span class="n">${esc(b.target)} · £${num(b.reward)} · ${esc(b.status)}</span><button class="btn" style="margin:0;width:auto;padding:6px 10px" data-bn-remove="${esc(b.id)}">Remove</button></div>`).join("")||`<div class="empty">Nothing here</div>`}</div></section>`;
+ const msg=t=>{const m=document.getElementById("bnMsg");if(m)m.textContent=t},again=()=>renderAdminSection(),run=async(fn)=>{try{await fn();await again()}catch(e){alert(e.message)}};
+ document.getElementById("bnCreate").onclick=async()=>{const g=id=>document.getElementById(id).value;msg("Publishing…");try{await bApi("POST","/api/admin/bounties",{target:g("bnTarget"),reward:Number(g("bnReward")),reason:g("bnReason"),expiresAt:dateToMs(g("bnExpiry"))});await again()}catch(e){msg(e.message)}};
+ panel.querySelectorAll("[data-bn-edit]").forEach(b=>b.onclick=()=>{const x=byId[b.dataset.bnEdit];const target=prompt("Target gamertag",x.target);if(target===null)return;const reward=prompt("Reward in £",x.reward);if(reward===null)return;const reason=prompt("Reason",x.reason);if(reason===null)return;const exp=prompt("Expiry date YYYY-MM-DD (leave empty for none)",toDateInput(x.expiresAt));if(exp===null)return;run(()=>bApi("PUT","/api/admin/bounties/"+x.id,{target,reward:Number(reward),reason,expiresAt:exp.trim()?dateToMs(exp.trim()):null}))});
+ panel.querySelectorAll("[data-bn-cancel]").forEach(b=>b.onclick=()=>{if(confirm("Cancel this bounty? It disappears from the public list."))run(()=>bApi("POST",`/api/admin/bounties/${b.dataset.bnCancel}/cancel`,{}))});
+ panel.querySelectorAll("[data-bn-remove]").forEach(b=>b.onclick=()=>{if(confirm("Remove this bounty permanently?"))run(()=>bApi("DELETE","/api/admin/bounties/"+b.dataset.bnRemove))});
+ panel.querySelectorAll("[data-bn-approve]").forEach(b=>b.onclick=()=>{const c=C.find(x=>x.id===b.dataset.bnApprove),bo=byId[c?.bountyId];if(confirm(`Pay £${num(bo?.reward)} into ${c?.gamertag}'s wallet and close this bounty?`)){b.disabled=true;run(()=>bApi("POST",`/api/admin/bounty-claims/${c.id}/review`,{decision:"approve"}))}});
+ panel.querySelectorAll("[data-bn-reject]").forEach(b=>b.onclick=()=>{if(confirm("Reject this claim?"))run(()=>bApi("POST",`/api/admin/bounty-claims/${b.dataset.bnReject}/review`,{decision:"reject"}))});
+}
+async function renderAdminSection(){const panel=document.getElementById("adminPanel");if(!panel)return;panel.innerHTML=`<div class="empty">Loading admin tools…</div>`;let timer;try{await Promise.race([renderAdminSectionInner(),new Promise((_,rej)=>{timer=setTimeout(()=>rej(new Error("This section took too long to load. Check your connection and the Cloudflare Worker logs, then try again.")),20000)})])}catch(e){const p2=document.getElementById("adminPanel");if(p2)p2.innerHTML=`<div class="toast">${esc(e.message||"Could not load this section")}</div>`}finally{clearTimeout(timer)}}
+async function renderAdminSectionInner(){const panel=document.getElementById("adminPanel");if(!panel)return;if(adminSection==="overview"){panel.innerHTML=`<div class="grid"><section class="box" style="--ac:#ff5d5d;--ac2:#ff5d5d2b"><header>🎛️ Server control</header><div class="bd"><div class="note">Turn base and container damage on or off, switch logging on, and restart the server. Every change is logged.</div><button class="btn" data-admin-section="control">Open server control</button></div></section><section class="box" style="--ac:#ff8b3d;--ac2:#ff8b3d2b"><header>🔥 Admin heatmap</header><div class="bd"><div class="note">A private, always-updating map of where players spend their time. Only admins can see it.</div><button class="btn" data-admin-section="heatmap">Open heatmap</button></div></section><section class="box" style="--ac:#4da3ff;--ac2:#4da3ff2b"><header>🏗️ Player builds</header><div class="bd"><div class="note">Who built, dismantled or destroyed what, and where. Only admins can see it.</div><button class="btn" data-admin-section="builds">Open build log</button></div></section><section class="box" style="--ac:#2f8cff;--ac2:#2f8cff2b"><header>👤 Player management</header><div class="bd"><div class="note">Wallet adjustments, gamertag unlinking and Discord command registration.</div><button class="btn" data-admin-section="players">Open player tools</button></div></section><section class="box" style="--ac:#b35cff;--ac2:#b35cff2b"><header>🌍 World Events</header><div class="bd"><div class="note">Event prices, duration pricing, purchase queue, refunds and deployment status.</div><button class="btn" data-admin-section="events">Open World Events</button></div></section><section class="box" style="--ac:#b35cff;--ac2:#b35cff2b"><header>🛡️ Factions</header><div class="bd"><div class="note">Create, edit and delete factions and update their Discord posts.</div><button class="btn" data-admin-section="factions">Open faction management</button></div></section><section class="box" style="--ac:#ff8b3d;--ac2:#ff8b3d2b"><header>📡 Base Pings</header><div class="bd"><div class="note">Configure faction-owned base circles, map coordinates, detection radius and the Discord channel that receives intrusion alerts.</div><button class="btn" data-admin-section="basepings">Configure Base Pings</button></div></section></div>`;return}
+ if(adminSection==="players"){panel.innerHTML=adminPlayersPanel();return}
+ if(adminSection==="events"){panel.innerHTML=await adminWorldEventsPage();wireAdminWorldEvents();return}
+ if(adminSection==="factions"){panel.innerHTML=await factionsPage();wireFactions();return}
+ if(adminSection==="bounties"){await renderBountiesAdmin(panel);return}
+ if(adminSection==="basepings"){await renderBasePingsPanel(panel);return}
+ if(adminSection==="control"){await renderControlPanel(panel);return}
+ if(adminSection==="heatmap"){await renderHeatmapPanel(panel);return}
+ if(adminSection==="builds"){await renderBuildsPanel(panel);return}
+}
+/* ---------- Admin: server control, private heatmap, build log ---------- */
+const adminGet=async u=>{const r=await fetch(u,{cache:"no-store"}),j=await r.json().catch(()=>({}));if(!r.ok&&!j.audit)throw new Error(j.error||"Request failed ("+r.status+")");return j};
+const agoT=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"};
+async function renderControlPanel(panel){
+ let j;try{j=await adminGet("/api/admin/server-control")}catch(e){panel.innerHTML=`<div class="toast">${esc(e.message)}</div>`;return}
+ const up=String(j.status||"").toLowerCase()==="started",groups={};(j.controls||[]).forEach(c=>(groups[c.group]=groups[c.group]||[]).push(c));
+ const auditRows=(j.audit||[]).map(a=>`<div class="r" style="grid-template-columns:90px minmax(0,1fr)"><span class="t">${agoT(a.at)}</span><span class="n">${a.action==="restart"?"Server restart requested":esc(a.detail?.key||"")+" → "+(a.detail?.value?"ON":"OFF")}</span></div>`).join("");
+ panel.innerHTML=`<section class="box" style="--ac:#ff5d5d;--ac2:#ff5d5d2b"><header>🎛️ <h2>Server control</h2></header><div class="bd">
+  <div class="kv"><span>Server</span><b class="${up?"g":""}">${j.error?"UNKNOWN":up?"ONLINE":esc(String(j.status).toUpperCase())}</b></div>
+  ${j.error?`<div class="toast">${esc(j.error)}</div>`:`${j.players!=null?`<div class="kv"><span>Players</span><b>${j.players}${j.slots?" / "+j.slots:""}</b></div>`:""}`}
+  <div class="note">These switches change your Nitrado server settings directly. Most only take effect after a restart. Only admins can see this page, and every change is recorded below.</div>
+  <div id="ctlMsg"></div>
+  ${Object.entries(groups).map(([g,list])=>`<h3 style="margin:14px 0 4px">${esc(g)}</h3>${list.map(c=>`<div class="r" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span class="n"><b>${esc(c.label)}</b><br><span class="note" style="padding:0">${esc(c.help)}</span></span><button class="btn" style="margin:0;min-width:84px;background:${c.value?"#1d6b4c":"#444"}" data-ctl="${esc(c.key)}" data-on="${c.value?1:0}" ${c.value===null?'disabled title="Nitrado did not report this setting"':''}>${c.value===null?"N/A":c.value?"ON":"OFF"}</button></div>`).join("")}`).join("")}
+  <h3 style="margin:18px 0 4px">Restart</h3><div class="note">Restarting kicks everyone for a few minutes. Players get a message first.</div>
+  <input class="inp" id="rsMsg" placeholder="Message for players, e.g. Restarting for an update" maxlength="100"><button class="btn" id="rsGo" style="background:#8a2a2a">Restart server…</button>
+  <h3 style="margin:18px 0 4px">Recent changes</h3>${auditRows||`<div class="note">Nothing yet.</div>`}</div></section>`;
+ const msg=(t,bad)=>{const m=document.getElementById("ctlMsg");if(m)m.innerHTML=bad?`<div class="toast">${esc(t)}</div>`:`<div class="note" style="color:#3dd6a0">${esc(t)}</div>`};
+ panel.querySelectorAll("[data-ctl]").forEach(b=>b.addEventListener("click",async()=>{const next=b.dataset.on!=="1";b.disabled=true;b.textContent="…";
+  try{const r=await fetch("/api/admin/server-control",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:b.dataset.ctl,enabled:next})}),x=await r.json();if(!r.ok)throw new Error(x.error||"Failed");await renderControlPanel(panel);msg(x.message)}catch(e){await renderControlPanel(panel);msg(e.message,true)}}));
+ document.getElementById("rsGo")?.addEventListener("click",async()=>{if(prompt("This restarts your server and kicks all players.\nType RESTART to confirm.")!=="RESTART")return;
+  try{const r=await fetch("/api/admin/server-control",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"restart",confirm:"RESTART",message:document.getElementById("rsMsg").value})}),x=await r.json();if(!r.ok)throw new Error(x.error||"Failed");await renderControlPanel(panel);msg(x.message)}catch(e){msg(e.message,true)}});
+}
+function drawHeat(cv,j){
+ const dpr=Math.min(devicePixelRatio||1,2),CS=cv.clientWidth;if(!CS)return;const W=Math.round(CS*dpr);cv.width=cv.height=W;const c=cv.getContext("2d");
+ if(mapImg.complete&&mapImg.naturalWidth){c.drawImage(mapImg,0,0,W,W);c.fillStyle="#00000055";c.fillRect(0,0,W,W)}else{c.fillStyle="#10151b";c.fillRect(0,0,W,W)}
+ if(!j.cells.length){c.fillStyle="#fff";c.textAlign="center";c.font="600 14px system-ui";c.fillText("No player positions recorded yet",W/2,W/2);return}
+ const o=document.createElement("canvas");o.width=o.height=W;const g=o.getContext("2d"),k=W/j.size,cell=j.size/j.grid,r=Math.max(9*dpr,cell*1.7*k);
+ for(const[idx,n]of j.cells){const X=((idx%j.grid)+.5)*cell*k,Y=W-(Math.floor(idx/j.grid)+.5)*cell*k,a=Math.min(.9,.07+.85*Math.pow(n/j.max,.55)),gr=g.createRadialGradient(X,Y,0,X,Y,r);gr.addColorStop(0,`rgba(0,0,0,${a*.4})`);gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(X-r,Y-r,2*r,2*r)}
+ const im=g.getImageData(0,0,W,W),px=im.data;for(let i=0;i<px.length;i+=4){const a=px[i+3];if(!a)continue;const q=PAL[a];px[i]=q[0];px[i+1]=q[1];px[i+2]=q[2];px[i+3]=q[3]}g.putImageData(im,0,0);c.drawImage(o,0,0)}
+async function renderHeatmapPanel(panel){
+ const days=window.hmDays||7;let j;try{j=await adminGet("/api/admin/heatmap?days="+days)}catch(e){panel.innerHTML=`<div class="toast">${esc(e.message)}</div>`;return}
+ panel.innerHTML=`<section class="box" style="--ac:#ff8b3d;--ac2:#ff8b3d2b"><header>🔥 <h2>Admin heatmap</h2><span class="t" style="margin-left:auto">Admins only</span></header><div class="bd">
+  <div class="note">Where players spend their time, from the server's 5-minute player list. Hotter colours mean more visits. This map is never shown to players. It needs <b>Log player list</b> switched on in Server Control.</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;padding:8px 0">${[1,3,7,14,30].map(d=>`<button class="btn" style="margin:0;${d===days?"":"background:#444"}" data-hm="${d}">${d===1?"24 hours":d+" days"}</button>`).join("")}<button class="btn" style="margin:0;background:#444" data-hm="${days}">Refresh</button></div>
+  <canvas class="map" id="hmCanvas" style="width:100%;aspect-ratio:1;border-radius:10px;display:block"></canvas>
+  <div class="note">${j.snapshots?`${j.snapshots.toLocaleString("en-GB")} player-list snapshots over ${j.daysWithData} day${j.daysWithData===1?"":"s"} of data.`:"No data yet. After the next 5-minute player list is read it starts filling in."}</div></div></section>`;
+ const cv=document.getElementById("hmCanvas");drawHeat(cv,j);if(!mapImg.complete)mapImg.addEventListener("load",()=>drawHeat(cv,j),{once:true});
+ panel.querySelectorAll("[data-hm]").forEach(b=>b.addEventListener("click",()=>{window.hmDays=Number(b.dataset.hm);renderHeatmapPanel(panel)}))}
+async function renderBuildsPanel(panel){
+ let j;try{j=await adminGet("/api/admin/builds")}catch(e){panel.innerHTML=`<div class="toast">${esc(e.message)}</div>`;return}
+ const rows=list=>list.map(e=>`<div class="r" style="grid-template-columns:64px minmax(0,1.2fr) minmax(0,1.6fr) auto"><span class="t">${esc(e.time)}</span><span class="n"><b>${esc(e.player)}</b></span><span class="n"><b class="${["destroyed","dismantled"].includes(e.action)?"rd":"b"}">${esc(e.action)}</b> ${esc(e.item)}${e.tool?` <span class="note" style="padding:0">with ${esc(e.tool)}</span>`:""}</span><span class="t">X ${Math.round(e.x)} · Z ${Math.round(e.z)}</span></div>`).join("");
+ panel.innerHTML=`<section class="box" style="--ac:#4da3ff;--ac2:#4da3ff2b"><header>🏗️ <h2>Player builds</h2><span class="t" style="margin-left:auto">Admins only</span></header><div class="bd">
+  <div class="note">Everything players build, dismantle, destroy or place, with the exact map position. Great for spotting raids and cheating. ${j.lastScan?`Last checked ${agoT(j.lastScan)}.`:""} Requires <b>Log build actions</b> and <b>Log placements</b> in Server Control, plus a restart.</div>
+  <input class="inp" id="bdFilter" placeholder="Filter by player, item or action (e.g. destroyed)" autocomplete="off"><div id="bdList"></div></div></section>`;
+ const draw=()=>{const q=document.getElementById("bdFilter").value.trim().toLowerCase(),list=j.events.filter(e=>!q||`${e.player} ${e.item} ${e.action} ${e.tool}`.toLowerCase().includes(q));document.getElementById("bdList").innerHTML=list.length?rows(list.slice(0,150))+(list.length>150?`<div class="note">Showing the latest 150 of ${list.length}. Use the filter to narrow it down.</div>`:""):`<div class="empty">${j.total?"Nothing matches that filter.":"No build actions recorded yet. Check the two logging switches in Server Control and restart the server."}</div>`};
+ document.getElementById("bdFilter").addEventListener("input",draw);draw()}
+
+async function wireAdminPortal(){await renderAdminSection()}
+async function renderSpecialPage(){const grid=document.getElementById("grid"); if(tab==="trader"){grid.innerHTML=traderPage();wireTraderPage()} else if(tab==="bounty")grid.innerHTML=await bountyPage(); else if(tab==="factions"){grid.innerHTML=await factionsPage();wireFactions()} else if(tab==="admin"){if(!me?.admin){grid.innerHTML=`<section class="box"><div class="bd"><div class="toast">Admins only.</div></div></section>`;return}grid.innerHTML=adminPortalShell();wireAdminPortal()}}
+let feedMode="recent";
+function feedsPage(){
+ const switcher=`<div class="feed-switch" role="tablist" aria-label="Activity feed">${[["recent","Recent"],["kills","Killfeed"],["hits","Hitfeed"],["online","Online"]].map(([k,v])=>`<button type="button" data-feed="${k}" class="${feedMode===k?"on":""}" aria-selected="${feedMode===k}">${v}</button>`).join("")}</div>`;
+ let body="";
+ if(feedMode==="kills") body=card("kills",false);
+ else if(feedMode==="hits") body=card("hits",false);
+ else if(feedMode==="online") body=card("online",false);
+ else {
+   const items=[...(data.kills||[]).map(x=>({...x,_kind:"kill"})),...(data.hits||[]).map(x=>({...x,_kind:"hit"}))].sort((a,b)=>String(b.t||"").localeCompare(String(a.t||""))).slice(0,100);
+   body=`<section class="box" style="--ac:#b35cff;--ac2:#b35cff2b"><header>${IC.pulse}<h2>Recent activity</h2><span class="t" style="margin-left:auto">Latest 100</span></header><div class="bd">${items.length?items.map(x=>x._kind==="kill"?`<div class="r" style="grid-template-columns:56px minmax(0,1fr) auto"><span class="t">${esc(x.t||"")}</span><span class="n">${x.pvp?`<b class="b">${esc(x.killer)}</b> killed <b class="rd">${esc(x.victim)}</b>`:`<b class="rd">${esc(x.victim)}</b> died`}</span><span class="t">Kill</span></div>`:`<div class="r" style="grid-template-columns:56px minmax(0,1fr) auto"><span class="t">${esc(x.t||"")}</span><span class="n"><b class="g">${esc(x.attacker)}</b> hit <b class="rd">${esc(x.victim)}</b>${x.dmg!=null?` · ${esc(x.dmg)} dmg`:""}</span><span class="t">Hit</span></div>`).join(""):empty("No recent activity","Kills and hits will appear here as the server log updates.")}</div></section>`;
+ }
+ return switcher+body;
+}
+/* ---------- Tools: validators for server files (runs in the browser; nothing is uploaded anywhere) ---------- */
+function toolsPage(){
+ const ta=(id,ph,rows)=>`<textarea class="inp" id="${id}" rows="${rows||10}" spellcheck="false" placeholder="${ph}" style="font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre;overflow:auto"></textarea>`;
+ const box=(ac,icon,title,body)=>`<section class="box" style="--ac:${ac};--ac2:${ac}2b"><header>${icon} <h2>${title}</h2></header><div class="bd">${body}</div></section>`;
+ const row=(...b)=>`<div style="display:flex;gap:8px;flex-wrap:wrap;padding:8px 0">${b.join("")}</div>`;
+ return `<div id="toolsRoot"></div>`
+ +box("#b35cff","🧰","Server file tools",`<div class="note">Check and tidy the files you edit for your DayZ server. Everything runs in your browser: your files are not uploaded or stored. Always keep a backup of the original before you replace a file on Nitrado.</div>`)
+ +box("#3dd6a0","{ }","JSON validator",`<div class="note">For cfgGameplay.json, object spawner files, and anything else in JSON. Shows the exact line and column of a mistake.</div>${ta("tjIn","Paste JSON here…")}${row('<button class="btn" id="tjCheck">Validate</button>','<button class="btn" id="tjFmt">Format</button>','<button class="btn" id="tjMin">Minify</button>','<button class="btn" id="tjCopy" style="background:#444">Copy result</button>')}<div id="tjOut"></div>`)
+ +box("#4da3ff","&lt;/&gt;","XML validator",`<div class="note">For types.xml, events.xml, cfgspawnabletypes.xml, cfgeventspawns.xml and any other server XML. Finds unclosed tags, bad characters, and mismatched names.</div>${ta("txIn","Paste XML here…")}${row('<button class="btn" id="txCheck">Validate</button>','<button class="btn" id="txFmt">Format</button>','<button class="btn" id="txCopy" style="background:#444">Copy result</button>')}<div id="txOut"></div>`)
+ +box("#f5c542","📊","Economy checker (types.xml / events.xml)",`<div class="note">Paste a <b>types.xml</b> or <b>events.xml</b>. It looks for the usual mistakes: duplicate entries, minimum above nominal, values that are not numbers, and negative numbers. It cannot know your mod items, so treat warnings as things to look at, not as certain errors.</div>${ta("tcIn","Paste types.xml or events.xml here…")}${row('<button class="btn" id="tcCheck">Check</button>')}<div id="tcOut"></div>`)
+ +box("#ff8b3d","📏","Distance and radius",`<div class="note">Handy for base ping radius and event placement. Use the X and Z map coordinates (not height).</div><div class="grid" style="grid-template-columns:1fr 1fr;gap:8px"><input class="inp" id="tdX1" type="number" placeholder="Point A  X"><input class="inp" id="tdZ1" type="number" placeholder="Point A  Z"><input class="inp" id="tdX2" type="number" placeholder="Point B  X"><input class="inp" id="tdZ2" type="number" placeholder="Point B  Z"></div>${row('<button class="btn" id="tdGo">Measure</button>')}<div id="tdOut"></div>`);
+}
+function toolsOk(msg){return `<div class="note" style="color:#3dd6a0">✅ ${esc(msg)}</div>`}
+function toolsErr(msg){return `<div class="toast">${msg}</div>`}
+function jsonProblem(src,e){const m=String(e.message||e),pos=(m.match(/position (\d+)/)||[])[1];let line,col;if(pos!=null){const before=src.slice(0,Number(pos));line=before.split("\n").length;col=Number(pos)-before.lastIndexOf("\n")}else{const lc=m.match(/line (\d+) column (\d+)/);if(lc){line=+lc[1];col=+lc[2]}}
+ const lines=src.split("\n"),ctx=line?`<pre style="margin:6px 0 0;white-space:pre-wrap">${esc((lines[line-1]||"").slice(0,200))}\n${" ".repeat(Math.max(0,Math.min(col-1,200)))}^</pre>`:"";
+ return toolsErr(`Invalid JSON${line?` — line ${line}, column ${col}`:""}: ${esc(m)}${ctx}`)}
+function xmlParse(src){const doc=new DOMParser().parseFromString(src,"application/xml"),err=doc.getElementsByTagName("parsererror")[0];if(err){const msg=(err.textContent||"XML error").replace(/\s+/g," ").trim();return{error:msg.slice(0,400)}}return{doc}}
+function xmlPretty(node,depth=0){const pad="  ".repeat(depth);
+ if(node.nodeType===9)return[...node.childNodes].map(n=>xmlPretty(n,0)).join("");
+ if(node.nodeType===3){const t=node.nodeValue.trim();return t?pad+esc2(t)+"\n":""}
+ if(node.nodeType===4)return pad+"<![CDATA["+node.nodeValue+"]]>\n";
+ if(node.nodeType===8)return pad+"<!--"+node.nodeValue+"-->\n";
+ if(node.nodeType===7)return pad+"<?"+node.target+" "+node.data+"?>\n";
+ if(node.nodeType!==1)return"";
+ const attrs=[...node.attributes].map(a=>` ${a.name}="${esc2(a.value).replace(/"/g,"&quot;")}"`).join(""),kids=[...node.childNodes].filter(n=>!(n.nodeType===3&&!n.nodeValue.trim()));
+ if(!kids.length)return pad+`<${node.nodeName}${attrs}/>\n`;
+ if(kids.length===1&&kids[0].nodeType===3)return pad+`<${node.nodeName}${attrs}>${esc2(kids[0].nodeValue.trim())}</${node.nodeName}>\n`;
+ return pad+`<${node.nodeName}${attrs}>\n`+kids.map(n=>xmlPretty(n,depth+1)).join("")+pad+`</${node.nodeName}>\n`}
+const esc2=v=>String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function economyReport(doc){const root=doc.documentElement,out=[],warn=[],num=(el,tag)=>{const c=el.getElementsByTagName(tag)[0];if(!c)return{missing:true};const t=c.textContent.trim();return /^-?\d+$/.test(t)?{v:Number(t)}:{bad:t}};
+ let kind=root.nodeName,count=0;
+ if(kind==="types"){const seen=new Map();
+  for(const t of root.children){if(t.nodeName!=="type"){warn.push(`Unexpected <${t.nodeName}> directly inside <types>.`);continue}count++;const n=(t.getAttribute("name")||"").trim();
+   if(!n){out.push("A <type> has no name.");continue}if(seen.has(n))out.push(`Duplicate type: "${n}" appears more than once (the server uses only one of them).`);else if(seen.has("~"+n.toLowerCase()))warn.push(`"${n}" matches another type except for capital letters. Item names are case-sensitive, so check it is intended.`);seen.set(n,1);seen.set("~"+n.toLowerCase(),1);
+   const f={};for(const k of["nominal","lifetime","restock","min","quantmin","quantmax","cost"]){f[k]=num(t,k);if(f[k].bad!==undefined)out.push(`${n}: <${k}> is "${f[k].bad}", which is not a whole number.`);else if(f[k].v!==undefined&&f[k].v<0&&!(k.startsWith("quant")&&f[k].v===-1))out.push(`${n}: <${k}> is negative (${f[k].v}).`)}
+   if(f.nominal.v!==undefined&&f.min.v!==undefined&&f.min.v>f.nominal.v)out.push(`${n}: min (${f.min.v}) is higher than nominal (${f.nominal.v}).`);
+   if(f.quantmin.v>=0&&f.quantmax.v>=0&&f.quantmin.v>f.quantmax.v)out.push(`${n}: quantmin (${f.quantmin.v}) is higher than quantmax (${f.quantmax.v}).`);
+   if(f.nominal.missing)warn.push(`${n}: no <nominal>.`);if(f.lifetime.missing)warn.push(`${n}: no <lifetime>.`);
+   if(f.nominal.v===0&&f.min.v>0)warn.push(`${n}: nominal is 0 but min is ${f.min.v}.`)}}
+ else if(kind==="events"){const seen=new Map();
+  for(const e of root.children){if(e.nodeName!=="event"){warn.push(`Unexpected <${e.nodeName}> directly inside <events>.`);continue}count++;const n=(e.getAttribute("name")||"").trim();
+   if(!n){out.push("An <event> has no name.");continue}if(seen.has(n))out.push(`Duplicate event: "${n}".`);seen.set(n,1);
+   const f={};for(const k of["nominal","min","max","lifetime","restock","saferadius","distanceradius","cleanupradius"]){f[k]=num(e,k);if(f[k].bad!==undefined)out.push(`${n}: <${k}> is "${f[k].bad}", which is not a whole number.`);else if(f[k].v!==undefined&&f[k].v<0)out.push(`${n}: <${k}> is negative (${f[k].v}).`)}
+   if(f.min.v!==undefined&&f.max.v!==undefined&&f.min.v>f.max.v)out.push(`${n}: min (${f.min.v}) is higher than max (${f.max.v}).`);
+   const act=e.getElementsByTagName("active")[0];if(act&&!/^[01]$/.test(act.textContent.trim()))out.push(`${n}: <active> should be 0 or 1.`);
+   if(f.nominal.missing)warn.push(`${n}: no <nominal>.`)}}
+ else return{kind,count:0,errors:[],warnings:[],unknown:true};
+ return{kind,count,errors:out,warnings:warn}}
+function wireTools(){
+ const $=id=>document.getElementById(id),copy=async(id)=>{try{await navigator.clipboard.writeText($(id).value)}catch{$(id).select();document.execCommand("copy")}};
+ const jsonRun=mode=>{const src=$("tjIn").value;if(!src.trim()){$("tjOut").innerHTML=toolsErr("Paste some JSON first.");return}
+  try{const v=JSON.parse(src);if(mode==="fmt")$("tjIn").value=JSON.stringify(v,null,2);if(mode==="min")$("tjIn").value=JSON.stringify(v);
+   const dupe=(src.match(/"([^"\\]+)"\s*:/g)||[]).length;$("tjOut").innerHTML=toolsOk(mode==="check"?`Valid JSON (${Array.isArray(v)?`list of ${v.length}`:typeof v==="object"&&v?`${Object.keys(v).length} top-level keys`:typeof v}).`:mode==="fmt"?"Valid. Formatted with 2-space indents.":"Valid. Minified.")}
+  catch(e){$("tjOut").innerHTML=jsonProblem(src,e)}};
+ $("tjCheck").onclick=()=>jsonRun("check");$("tjFmt").onclick=()=>jsonRun("fmt");$("tjMin").onclick=()=>jsonRun("min");$("tjCopy").onclick=()=>copy("tjIn");
+ const xmlRun=fmt=>{const src=$("txIn").value;if(!src.trim()){$("txOut").innerHTML=toolsErr("Paste some XML first.");return}const r=xmlParse(src);
+  if(r.error){$("txOut").innerHTML=toolsErr("Invalid XML: "+esc(r.error));return}
+  if(fmt)$("txIn").value=xmlPretty(r.doc).trimEnd()+"\n";$("txOut").innerHTML=toolsOk(`Valid XML. Root element <${r.doc.documentElement.nodeName}> with ${r.doc.getElementsByTagName("*").length} elements.${fmt?" Formatted.":""}`)};
+ $("txCheck").onclick=()=>xmlRun(false);$("txFmt").onclick=()=>xmlRun(true);$("txCopy").onclick=()=>copy("txIn");
+ $("tcCheck").onclick=()=>{const src=$("tcIn").value;if(!src.trim()){$("tcOut").innerHTML=toolsErr("Paste a types.xml or events.xml first.");return}const r=xmlParse(src);
+  if(r.error){$("tcOut").innerHTML=toolsErr("This is not valid XML yet: "+esc(r.error));return}const rep=economyReport(r.doc);
+  if(rep.unknown){$("tcOut").innerHTML=toolsErr(`This looks like <${esc(rep.kind)}>. The checker handles types.xml (root <types>) and events.xml (root <events>). The XML validator above works for any file.`);return}
+  const list=(items,cls)=>items.length?`<div class="${cls}" style="margin-top:8px"><b>${items.length}</b> ${cls==="toast"?"problem":"warning"}${items.length===1?"":"s"}<ul style="margin:6px 0 0 18px;padding:0">${items.slice(0,60).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${items.length>60?`<div class="note">…and ${items.length-60} more.</div>`:""}</div>`:"";
+  $("tcOut").innerHTML=toolsOk(`${rep.count} ${rep.kind==="types"?"items":"events"} read.`)+(rep.errors.length||rep.warnings.length?list(rep.errors,"toast")+list(rep.warnings,"note"):toolsOk("No problems found."))};
+ $("tdGo").onclick=()=>{const v=["tdX1","tdZ1","tdX2","tdZ2"].map(i=>parseFloat($(i).value));if(v.some(n=>!Number.isFinite(n))){$("tdOut").innerHTML=toolsErr("Fill in all four numbers.");return}
+  const dx=v[2]-v[0],dz=v[3]-v[1],d=Math.hypot(dx,dz),bearing=(Math.atan2(dx,dz)*180/Math.PI+360)%360;$("tdOut").innerHTML=toolsOk(`${d.toFixed(1)} m apart (${(d/1000).toFixed(2)} km). Bearing from A to B: ${bearing.toFixed(0)}° (0° = north). A base ping radius of ${Math.ceil(d/25)*25} m would just cover this distance.`)};
+}
+
+function morePage(){
+ return `<section class="box" style="--ac:#b35cff;--ac2:#b35cff2b"><header>${IC.gear}<h2>More</h2></header><div class="bd"><div class="note">Account tools, community information and server settings.</div><div class="section-links"><button data-tab="wallet">🪙 Wallet<small>Balance, links and transfers</small></button><button data-tab="settings">⚙️ Settings<small>Server status and restarts</small></button><button data-tab="bounty">🎯 Bounties<small>Active targets and claims</small></button><button data-tab="tools">🧰 Tools<small>JSON and XML validators, economy checker</small></button>${me?.admin?`<button data-tab="admin">🛠️ Admin Portal<small>Player tools, events, factions and base-ping status</small></button>`:""}</div></div></section>`;
+}
+async function renderShop(){
+ const grid=document.getElementById("grid");
+ grid.innerHTML=`<section class="box" style="--ac:#f5c542;--ac2:#f5c5422b"><header>${IC.coin}<h2>Shop</h2></header><div class="bd"><div class="note">Browse the existing trader catalogue or open World Events to place a wallet-paid order for a loot airdrop, zombie horde or custom gas airdrop. Event orders require admin review and are not deployed automatically.</div></div></section>${traderPage()}`;
+ wireTraderPage();
+}
+function activeNav(t){return ["dash"].includes(t)?"home":["kills","hits","online","feeds"].includes(t)?"feeds":t==="map"?"map":t==="factions"?"factions":["trader","bounty","shop"].includes(t)?"shop":"more"}
+const TABS = [["home", "Home", IC.home], ["feeds", "Feeds", IC.pulse], ["map", "Map", IC.pin], ["shop", "Shop", IC.coin], ["more", "More", IC.gear], ["factions", "Factions", "🛡️"]];
+function paint() {
+  if (!data || !me) return;
+  nk = { on: mark("on", data.online), k: mark("k", data.kills), h: mark("h", data.hits) };
+  const s = data.server || {}, on = s.status === "started", n = s.players ?? data.online.length, max = s.max || 0;
+  document.getElementById("err").innerHTML = data.error ? `<div class="toast">Feed problem: ${esc(data.error)}</div>` : "";
+  document.getElementById("live").className = "live" + (on ? "" : " off");
+  document.getElementById("stat").textContent = on ? "LIVE" : s.status ? s.status.toUpperCase() : "OFFLINE";
+  document.getElementById("stats").innerHTML =
+    `<div class="stat pl" style="--pf:${max ? Math.min(1, n / max) : 0}">${IC.people}<div class="v">${s.status ? n : "–"}${max ? ` / ${max}` : ""}</div><div class="k">Players</div></div>
+     <div class="stat rs" id="rc">${IC.restart}<div class="v cd">–</div><div class="k" id="rk">Next reset</div><div class="sm" id="nu"></div></div>
+     <button class="stat nav-stat" data-tab="trader" style="cursor:pointer;border:1px solid #8b7621;background:linear-gradient(145deg,#27200e,#15130b);color:#ffe08a;border-radius:12px;padding:8px 4px">${IC.coin}<div class="v">TRADER</div><div class="k">Buy & Sell</div></button>
+     <button class="stat nav-stat" data-tab="bounty" style="cursor:pointer;border:1px solid #8b4d21;background:linear-gradient(145deg,#28170e,#17100b);color:#ffbd7a;border-radius:12px;padding:8px 4px">${IC.skull}<div class="v">BOUNTIES</div><div class="k">Wanted Board</div></button>`;
+  document.getElementById("nav").innerHTML = TABS.map(t => `<button class="${activeNav(tab) === t[0] ? "on" : ""}" data-tab="${t[0]}" aria-label="${t[1]}">${t[2]}<span class="lb">${t[1]}</span></button>`).join("");
+  if (tab === "shop" || tab === "trader" || tab === "bounty" || tab === "factions") { if(tab==="shop"){} else if(tab==="bounty"||tab==="trader"||tab==="factions"){} }
+  else if (tab === "wallet") { document.getElementById("grid").innerHTML = wallet(); }
+  else if (tab === "settings") { document.getElementById("grid").innerHTML = settings(); }
+  else if (tab === "more") { document.getElementById("grid").innerHTML = morePage(); }
+  else if (tab === "admin") { if (!document.getElementById("adminPanel")) document.getElementById("grid").innerHTML = `<div class="empty">Loading administration…</div>`; }
+  else if (tab === "tools") { if (!document.getElementById("toolsRoot")) { document.getElementById("grid").innerHTML = toolsPage(); wireTools(); } }
+  else if (tab === "feeds") { document.getElementById("grid").innerHTML = feedsPage(); }
+  else if (tab === "map") { document.getElementById("grid").innerHTML = card("map",false) + (me?.admin ? `<section class="box" style="--ac:#ff8b3d;--ac2:#ff8b3d2b"><header>${IC.pin}<h2>Admin player tracking</h2></header><div class="bd"><div class="note">Admins have a private heatmap of where players spend their time, built from the server's 5-minute player list. It is not visible to players.</div><button class="btn" data-admin-jump="heatmap">Open the admin heatmap</button></div></section>` : ""); }
+  else if (tab === "dash" || tab === "home") { document.getElementById("grid").innerHTML = `<div class="grid" style="grid-template-columns:1fr;margin:0"><button class="btn" data-tab="wallet" style="grid-column:1/-1;margin:0;min-height:64px;background:linear-gradient(135deg,#15345d,#10243d);border:2px solid #2f8cff;color:#d5eaff;font-size:17px;font-weight:800">🔗 LINK YOUR XBOX GAMERTAG</button></div>` + ["online","kills","hits","map"].map(i=>card(i,true)).join(""); }
+  else if (tab === "online") document.getElementById("grid").innerHTML = card("online",false);
+  else if (tab === "kills") document.getElementById("grid").innerHTML = card("kills",false)+card("top",false);
+  else if (tab === "hits") document.getElementById("grid").innerHTML = card("hits",false);
+  first = false; drawMaps(); tick();
+}
+async function load() {
+  try { data = await (await fetch(API_BASE + "/api/feed")).json() }
+  catch { data = data || { online: [], kills: [], hits: [], topKillers: [], heat: {}, error: "Cannot reach the feed server" } }
+  paint();
+}
+document.addEventListener("click", e => {
+  const bg=e.target.closest("[data-bounty-admin]"); if(bg){adminSection="bounties";tab="admin";wd=true;paint();loadWallet().then(()=>renderSpecialPage());scrollTo(0,0);return}
+  const aj=e.target.closest("[data-admin-jump]"); if(aj){adminSection=aj.dataset.adminJump;tab="admin";wd=true;paint();loadWallet().then(()=>renderSpecialPage());scrollTo(0,0);return}
+  const as=e.target.closest("[data-admin-section]"); if(as){adminSection=as.dataset.adminSection;renderAdminSection().then(()=>{document.querySelectorAll("[data-admin-section]").forEach(x=>x.classList.toggle("on",x.dataset.adminSection===adminSection))});return}
+  const f=e.target.closest("[data-feed]"); if(f){feedMode=f.dataset.feed;document.getElementById("grid").innerHTML=feedsPage();return}
+  const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; wd = true; if (tab === "wallet" || tab==="factions" || tab==="bounty") loadWallet(); paint(); if(tab === "shop") renderShop(); else if(tab === "bounty" || tab === "trader" || tab === "factions" || tab === "admin") { if(tab==="bounty"||tab==="factions"||tab==="admin")loadWallet().then(()=>renderSpecialPage()); else renderSpecialPage(); } scrollTo(0, 0); return }
+  if (e.target.closest("[data-act=refresh]")) load();
+  const a = e.target.closest("[data-act=adjust],[data-act=lookup],[data-act=pay],[data-act=register],[data-act=link],[data-act=unlink],[data-act=aunlink],[data-act=bclaim]"); if (a) { e.preventDefault(); if(a.dataset.act === "bclaim"){const ev=document.getElementById("ev-"+a.dataset.bounty), evidence=ev?.value.trim(); if(!evidence){ev?.focus();return} a.disabled=true; fetch("/api/bounty-claim",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({bountyId:a.dataset.bounty,evidence})}).then(async r=>{const j=await r.json(); if(!r.ok) throw new Error(j.error||"Claim failed"); alert("Claim submitted: "+j.claimId); renderSpecialPage()}).catch(err=>alert(err.message)).finally(()=>a.disabled=false);return} act(a.dataset.act, a.dataset.gt) }
+});
+document.addEventListener("change", e => { if (e.target.id === "layer") { layer = e.target.value; drawMaps() } });
+addEventListener("resize", drawMaps);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load() });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+setInterval(tick, 1000);
+if (/tab=wallet/.test(location.search)) { tab = "wallet"; history.replaceState(null, "", "/") } else if (/tab=bounty/.test(location.search)) {tab="bounty";history.replaceState(null,"","/")} else if (/tab=trader/.test(location.search)){tab="trader";history.replaceState(null,"","/")} else if (/tab=factions/.test(location.search)){tab="factions";history.replaceState(null,"","/")}
+loadWallet().then(()=>{if(me){load();if(tab==="trader"||tab==="bounty"||tab==="factions")renderSpecialPage();else paint()}});
+setInterval(() => { if (!document.hidden && me) load() }, 15000);
+</script></body></html>

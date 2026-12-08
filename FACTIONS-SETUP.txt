@@ -1,0 +1,20 @@
+AUTHENTICZ FACTIONS — SETUP
+
+1. In Discord, create a webhook in the channel where faction announcements should appear (for example, #factions).
+2. In Netlify, open Site configuration > Environment variables.
+3. Add:
+   Key: DISCORD_WEBHOOK_FACTIONS
+   Value: the new Discord webhook URL
+4. Save the variable and redeploy the site.
+5. Log into the website with an admin Discord account. Admin accounts are controlled by the existing ADMIN_IDS environment variable.
+6. Open More > Factions in the website navigation. Create a faction with its name, leader, member gamertags and a PNG/JPG/WebP flag image.
+
+BEHAVIOUR
+- A new faction creates one Discord message with its flag, name, leader and members.
+- Editing a faction edits that same Discord message; it does not post a new one.
+- Deleting a faction removes its Discord message.
+- There is no scheduled faction posting or recurring update.
+- Non-admin visitors can only view the Factions directory.
+
+IMPORTANT
+Keep the webhook URL private. Do not paste it into chat or put it in website code. If an old webhook URL has been shared publicly or in chat, delete/regenerate it in Discord before using it.

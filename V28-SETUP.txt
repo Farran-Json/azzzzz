@@ -1,0 +1,50 @@
+AUTHENTICZ V28 — STAGING SETUP
+
+IMPORTANT
+Deploy this ZIP to a NEW Netlify staging site. Do not overwrite the current production site.
+
+ENVIRONMENT
+Keep the V27 variables already configured in Netlify, including:
+- DISCORD_CLIENT_ID
+- DISCORD_CLIENT_SECRET
+- SESSION_SECRET
+- ADMIN_IDS
+- NITRADO_TOKEN (for the existing ADM log feed)
+- SERVICE_ID (if already used)
+- ADM_DIR (only if your ADM files are in a non-default directory)
+- Existing Discord webhook variables used by the current V27 features
+
+WORLD EVENTS
+No new API token or webhook is required for the initial World Events order workflow.
+World Event configuration and orders use separate Netlify Blobs stores:
+- world-event-settings
+- world-event-orders
+
+ADMIN
+1. Make sure your Discord ID is included in ADMIN_IDS.
+2. Sign in to the staging site using Discord.
+3. Open More, then Admin Portal.
+4. Configure each event price and save.
+5. Test purchase, daily restriction, order status and refund on staging.
+
+IMPORTANT LIMITATION
+This release records purchases and staff deployment statuses. It does not automatically spawn events on Xbox. Do not mark an order Deployed unless staff have actually deployed it in-game.
+
+BASE PING SYSTEM (NEW IN THIS BUILD)
+1. In Nitrado open Settings > General > Base settings.
+2. Enable "Log Playerlist" / "Player List Logging" and save. Restart the DayZ server so the setting takes effect.
+3. Create a Discord bot in the Discord Developer Portal, add it to your Discord server, and grant View Channels + Send Messages permissions. Do not paste its token into the website or a public file.
+4. Add these Netlify environment variables:
+   - DISCORD_BOT_TOKEN = your Discord bot token
+   - DISCORD_GUILD_ID = your Discord server (guild) ID
+5. Redeploy the staging site after adding the variables.
+6. Sign in as an admin > More > Admin Portal > Base Pings. Choose a faction, enter the base X and Z coordinates, set a radius, and select the Discord channel. Use Test Discord ping to verify the bot can post.
+7. The scheduled monitor reads the latest Nitrado ADM PlayerList snapshot and sends one alert when a non-owning-faction player enters a configured radius. It suppresses repeat alerts while the player remains inside; leaving and re-entering triggers a new alert.
+
+IMPORTANT BASE PING LIMITATION
+DayZ/Nitrado PlayerList logs are snapshots written approximately every 5 minutes, not continuous live tracking. Base alerts can therefore be delayed by up to roughly 5 minutes, and a player who enters and leaves entirely between snapshots may not be detected. The scheduled checker runs every minute but cannot create more frequent position data than the game server logs. Keep the ADM log and Nitrado token available. Base coordinates use map X and Z; Y is elevation and is not used for radius distance.
+
+DEFAULT EVENT PRICING IN THIS BUILD
+Gas airdrop: 10 min £20,000; 20 min £35,000; 30 min £50,000; 45 min £70,000; 60 min £90,000.
+Zombie horde: those same prices are the 200-zombie prices. Smaller hordes are charged proportionally (e.g. 100 zombies for 10 minutes = £10,000; 20 zombies = £2,000). Maximum remains 200. Admins can change each duration price.
+Loot airdrops: standard and military prices are left for admin configuration because the package value needs confirming. Elite Black Market remains £20,000 and its planned package contents are displayed in the shop. These are order/package specifications; Xbox event spawning is not automatically performed by this website.

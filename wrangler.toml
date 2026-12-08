@@ -1,0 +1,26 @@
+# Staging configuration for the existing Cloudflare Worker.
+# This does not change DNS and must not be used for a production cutover.
+name = "authenticz-c844"
+main = "src/index.js"
+compatibility_date = "2026-12-03"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "db"
+database_name = "authenticz"
+database_id = "a4ddb7ea-961d-43f0-b970-7e58cbe61cfd"
+migrations_dir = "migrations"
+
+[assets]
+directory = "../public"
+binding = "ASSETS"
+html_handling = "none"
+not_found_handling = "single-page-application"
+# Browsers send "Sec-Fetch-Mode: navigate". With SPA fallback and no run_worker_first, Cloudflare answers
+# navigations to any non-asset path (e.g. /api/platform/auth/login) with index.html and never starts the Worker.
+# Force the Worker to run first for these routes; everything else is still served straight from assets.
+run_worker_first = ["/api/*", "/platform", "/platform/", "/s/*"]
+
+[triggers]
+# Every minute: per-server killfeed/hitfeed/online/base-ping jobs (platform) + legacy AuthenticZ jobs.
+crons = ["*/10 * * * *", "* * * * *", "*/30 * * * *"]

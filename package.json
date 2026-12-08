@@ -1,0 +1,19 @@
+{
+  "name": "authenticz",
+  "private": true,
+  "version": "29.0.0",
+  "type": "module",
+  "scripts": {
+    "test:cloudflare-store": "node cloudflare/tests/d1-store-smoke.mjs",
+    "test:tenant": "node --test cloudflare/tests/tenant-helpers.test.mjs",
+    "test:worker": "node --test cloudflare/tests/worker-smoke.mjs",
+    "check:worker": "node --check cloudflare/src/index.js",
+    "check:handlers": "for f in netlify/functions/*.mjs netlify/functions/*.js netlify/lib/*.mjs cloudflare/src/lib/*.js cloudflare/src/platform/*.js; do node --check \"$f\" || exit 1; done",
+    "test": "npm run check:worker && npm run check:handlers && npm run test:cloudflare-store && npm run test:tenant && npm run test:worker && npm run test:platform && npm run test:discord && npm run test:factions && npm run test:events && npm run test:admin",
+    "test:platform": "node --no-warnings --test cloudflare/tests/platform.test.mjs",
+    "test:discord": "node --no-warnings --test cloudflare/tests/discord-commands.test.mjs",
+    "test:factions": "node --no-warnings --test cloudflare/tests/factions-discord.test.mjs",
+    "test:events": "node --no-warnings --test cloudflare/tests/world-events-discord.test.mjs",
+    "test:admin": "node --no-warnings --test cloudflare/tests/admin-tools.test.mjs"
+  }
+}

@@ -1,0 +1,4 @@
+AUTHENTICZ V28.2 WORKING BUILD
+Baseline: authenticz-v28-base-pings-pricing.zip
+Adds Bounty Management, wallet payouts for bounty claims, and fixes admin tools stuck loading.
+See V28.2-BOUNTY-NOTES.md. Deploy to staging first.

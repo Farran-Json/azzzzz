@@ -1,0 +1,135 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AuthenticZ Platform — DayZ server dashboard</title><link rel="icon" href="/logo.png">
+<style>
+:root{--bg:#080a0d;--card:#12151a;--line:#ffffff1c;--text:#f2f3f5;--mute:#9299a3;--ac:#e34242;--ok:#67d49a;--warn:#f0a35b}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
+a{color:var(--ac)}button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px 80px}
+header.top{display:flex;align-items:center;gap:14px;height:68px;border-bottom:1px solid var(--line)}
+header.top img{width:30px;height:30px}.brand{font-weight:900;letter-spacing:1.5px}.brand b{color:var(--ac)}.sp{flex:1}
+.btn{background:#301719;border:1px solid #773238;color:#ffd7d8;border-radius:5px;padding:9px 14px;cursor:pointer;font-weight:700;font-size:13px}
+.btn:hover{background:#431f22}.btn.pri{background:#d9363c;border-color:#d9363c;color:#fff}.btn.ghost{background:none;border-color:var(--line);color:var(--mute)}.btn.sm{padding:6px 10px;font-size:12px}.btn[disabled]{opacity:.5;cursor:default}
+.hero{padding:70px 0 30px}.hero h1{font-size:clamp(38px,6vw,68px);line-height:.95;letter-spacing:-3px;margin:0 0 16px}.hero h1 em{font-style:normal;color:var(--ac)}.hero p{max-width:560px;color:var(--mute);font-size:16px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
+.card{background:linear-gradient(180deg,#15171c,#101216);border:1px solid var(--line);border-radius:7px;padding:18px}.card h2{margin:0 0 4px;font-size:16px}.card h3{margin:16px 0 6px;font-size:13px;color:var(--mute);letter-spacing:.5px;text-transform:uppercase}
+.mute{color:var(--mute);font-size:13px}.err{color:#ff8b8b}.good{color:var(--ok)}.warn{color:var(--warn)}
+label{display:block;font-size:12px;color:var(--mute);margin:12px 0 4px;font-weight:700}
+input,select,textarea{width:100%;background:#0d0f13;border:1px solid #393d45;border-radius:5px;padding:10px}input:focus,select:focus,textarea:focus{outline:1px solid var(--ac)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:0 0 auto}.row>.grow{flex:1 1 160px}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:18px 0}nav.tabs button{background:none;border:1px solid transparent;color:var(--mute);padding:9px 14px;border-radius:5px;cursor:pointer;font-weight:700}nav.tabs button.on{background:#2b171a;color:#ff777b;border-color:#773238}
+.step{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.step:last-child{border:0}.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--mute);flex:none;display:grid;place-items:center;font-size:12px}.dot.done{border-color:var(--ok);color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-size:11px;letter-spacing:.6px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px}.pill.ok{color:var(--ok);border-color:#67d49a55}.pill.bad{color:#ff8b8b;border-color:#ff8b8b55}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2026;border:1px solid var(--line);padding:11px 18px;border-radius:7px;z-index:9;max-width:90vw}
+</style></head><body><div class="wrap" id="root"></div>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='on')for(const[ev,fn]of Object.entries(v))e.addEventListener(ev,fn);else if(k==='class')e.className=v;else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v)}
+ for(const kid of kids.flat())if(kid!=null&&kid!==false)e.append(kid.nodeType?kid:document.createTextNode(String(kid)));return e}
+async function api(method,path,body){const r=await fetch(path,{method,credentials:'same-origin',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});let d=null;try{d=await r.json()}catch{}
+ if(!r.ok){const e=new Error(d?.error||('Request failed ('+r.status+')'));e.status=r.status;throw e}return d}
+function toast(msg,bad){const t=h('div',{class:'toast'+(bad?' err':'')},msg);document.body.append(t);setTimeout(()=>t.remove(),4200)}
+const act=async(fn,ok)=>{try{await fn();if(ok)toast(ok);await load()}catch(e){toast(e.message,true)}};
+let me=null,ws=null,tab='setup',orgId=localStorage.getItem('org')||'',channels=[],members=[];
+const FEEDS=[['killfeed','☠️ Killfeed','PvP kills — instant alerts or a grouped summary'],['hitfeed','🎯 Hitfeed','Player-vs-player hits — instant or grouped'],['online','🟢 Online list','One live message, edited as players come and go'],['base_alerts','🚨 Base pings','Default channel for base intrusion alerts']];
+
+async function load(){
+ try{me=await api('GET','/api/platform/me')}catch(e){me=null}
+ if(!me)return render();
+ if(!me.orgs.some(o=>o.id===orgId))orgId=me.orgs[0]?.id||'';
+ ws=null;if(orgId){localStorage.setItem('org',orgId);try{ws=await api('GET','/api/platform/orgs/'+orgId);channels=ws.guildId?(await api('GET','/api/platform/orgs/'+orgId+'/channels').catch(()=>({channels:[]}))).channels:[];members=(await api('GET','/api/platform/orgs/'+orgId+'/members')).members}catch(e){toast(e.message,true)}}
+ render()}
+
+function render(){const root=$('#root');root.replaceChildren(
+ h('header',{class:'top'},h('img',{src:'/logo.png',alt:''}),h('div',{class:'brand'},'AUTHENTIC',h('b',null,'Z'),' PLATFORM'),h('div',{class:'sp'}),
+  me?[h('span',{class:'mute'},me.user.name||'Signed in'),h('button',{class:'btn ghost sm',on:{click:async()=>{await api('POST','/api/platform/auth/logout',{});location.href='/platform'}}},'Log out')]:null),
+ !me?landing():!me.orgs.length?createOrg():dashboard())}
+
+function landing(){const failed=new URLSearchParams(location.search).get('login')==='failed';return h('div',{class:'hero'},
+ h('h1',null,'Run your DayZ server like a ',h('em','pro'),'.'),
+ h('p',null,'Log in with Discord, connect your Nitrado server and your Discord, and get a live killfeed, hitfeed, online list and base intrusion pings in the channels you choose — plus a public page for your community.'),
+ failed?h('p',{class:'err'},'Discord login failed. Please try again.'):null,
+ h('a',{class:'btn pri',href:'/api/platform/auth/login',style:'display:inline-block;text-decoration:none;padding:13px 20px'},'Log in with Discord'))}
+
+function createOrg(){let name,platform;return h('div',{class:'card',style:'max-width:460px;margin:40px auto'},h('h2',null,'Create your server workspace'),h('p',{class:'mute'},'You can add Nitrado and Discord on the next screen.'),
+ h('label',null,'Server name'),name=h('input',{maxlength:40,placeholder:'Authentic Z Chernarus'}),
+ h('label',null,'Platform'),platform=h('select',null,h('option',{value:'xbox'},'Xbox'),h('option',{value:'playstation'},'PlayStation'),h('option',{value:'pc'},'PC')),
+ h('p',null,h('button',{class:'btn pri',on:{click:()=>act(async()=>{const r=await api('POST','/api/platform/orgs',{name:name.value,platform:platform.value});orgId=r.id})}},'Create workspace')))}
+
+function dashboard(){const w=ws;if(!w)return h('p',{class:'mute'},'Loading…');const admin=['owner','admin'].includes(w.role),mod=admin||w.role==='moderator';
+ const tabs=[['setup','Setup'],['feeds','Discord feeds'],['bases','Base pings'],['live','Live'],['team','Team'],['settings','Settings']];
+ return h('div',null,h('div',{class:'row',style:'margin-top:18px'},
+   me.orgs.length>1?h('select',{style:'width:auto',on:{change:e=>{orgId=e.target.value;load()}}},me.orgs.map(o=>h('option',{value:o.id,selected:o.id===orgId},o.name))):h('b',{style:'font-size:20px'},w.name),
+   h('span',{class:'pill '+(w.server.status==='connected'?'ok':w.server.status==='error'?'bad':'')},w.server.status),h('span',{class:'pill'},w.role),h('div',{class:'sp'}),
+   h('a',{href:'/s/'+w.slug,target:'_blank',class:'mute'},w.server.publicPage?'View public page ↗':'Public page off'),
+   h('button',{class:'btn sm ghost',on:{click:()=>{const n=prompt('New workspace name');if(n)act(async()=>{orgId=(await api('POST','/api/platform/orgs',{name:n})).id})}}},'+ New')),
+  w.server.lastError?h('p',{class:'err'},'Last error: '+w.server.lastError):null,
+  h('nav',{class:'tabs'},tabs.map(([k,l])=>h('button',{class:tab===k?'on':'',on:{click:()=>{tab=k;k==='live'?load():render()}}},l))),
+  ({setup:()=>setup(w,admin),feeds:()=>feeds(w,admin),bases:()=>bases(w,mod),live:()=>live(w),team:()=>team(w,admin),settings:()=>settings(w,admin)})[tab]())}
+
+function step(done,title,desc,...body){return h('div',{class:'step'},h('div',{class:'dot'+(done?' done':'')},done?'✓':''),h('div',{style:'flex:1'},h('b',null,title),h('div',{class:'mute'},desc),...body))}
+function setup(w,admin){let tok,sid,gid;const hasFeed=Object.keys(w.routes).length>0;
+ return h('div',{class:'grid g2'},h('div',{class:'card'},h('h2',null,'Get started'),
+  step(w.nitradoConnected,'1. Connect Nitrado','We read your server’s ADM log (players, kills, hits). Your token is encrypted and never shown again.',
+   admin?[h('label',null,'Nitrado API token'),tok=h('input',{type:'password',autocomplete:'off',placeholder:w.nitradoConnected?'•••••• connected — paste a new token to replace':'Paste token'}),
+    h('label',null,'Service ID (optional)'),sid=h('input',{inputmode:'numeric',placeholder:w.server.serviceId||'auto-detected'}),
+    h('p',null,h('button',{class:'btn',on:{click:()=>act(async()=>{const r=await api('PUT','/api/platform/orgs/'+w.id+'/nitrado',{token:tok.value,serviceId:sid.value||undefined});if(r.warning)toast(r.warning)},'Nitrado connected')}},w.nitradoConnected?'Replace token':'Connect'),' ',w.nitradoConnected?h('button',{class:'btn ghost',on:{click:()=>confirm('Disconnect Nitrado and delete the stored token?')&&act(()=>api('DELETE','/api/platform/orgs/'+w.id+'/nitrado'),'Disconnected')}},'Disconnect'):null)]:null),
+  step(!!w.guildId,'2. Add the bot to your Discord','Invite the bot, then paste your Discord server ID. You must have Manage Server there.',
+   me.botInviteUrl?h('p',null,h('a',{class:'btn',href:me.botInviteUrl,target:'_blank',rel:'noopener',style:'text-decoration:none;display:inline-block'},'Invite the bot')):null,
+   admin?[h('label',null,'Discord server ID'),gid=h('input',{inputmode:'numeric',placeholder:w.guildId||'Right-click your server → Copy Server ID'}),h('p',null,h('button',{class:'btn',on:{click:()=>act(async()=>{await api('PUT','/api/platform/orgs/'+w.id+'/discord',{guildId:gid.value.trim()})},'Discord connected')}},w.guildId?'Change server':'Connect'))]:null),
+  step(hasFeed,'3. Pick your channels','Choose where killfeed, hitfeed, online list and base pings go.',h('button',{class:'btn sm',on:{click:()=>{tab='feeds';render()}}},'Open Discord feeds')),
+  step(w.bases.length>0,'4. Add your bases (optional)','Get a ping when someone who isn’t an owner enters a base.',h('button',{class:'btn sm',on:{click:()=>{tab='bases';render()}}},'Open base pings'))),
+  h('div',{class:'card'},h('h2',null,'Before base pings work'),h('p',{class:'mute'},'Base pings read the “PlayerList” snapshots in the ADM log. In Nitrado, enable ',h('b',null,'Log Playerlist'),' for your DayZ server and restart it. Snapshots arrive every few minutes, so pings are near-live, not instant.'),
+   h('p',{class:'mute'},'Feeds update about once a minute. The first run only records what is already in the log, so you will not get a flood of old events.'),
+   !me.ready.encryption?h('p',{class:'err'},'This platform has no CREDENTIAL_KEY secret yet, so tokens cannot be saved.'):null))}
+
+const GROUP_MIN=[1,5,10,15,30,60],ONLINE_MIN=[1,2,5,10,15];
+function feeds(w,admin){if(!w.guildId)return h('div',{class:'card'},'Connect your Discord server first (Setup tab).');
+ return h('div',{class:'grid g2'},FEEDS.map(([f,title,desc])=>{const r=w.routes[f],err=w.live.routeErrors[f],fs=(w.feedSettings||{})[f];let sel,chk,mode,iv;
+  const minutes=(list,cur)=>list.map(m=>h('option',{value:m,selected:m===cur},m+(m===1?' minute':' minutes')));
+  const timing=!fs?null:f==='online'
+   ?[h('label',null,'Refresh the message at most every'),iv=h('select',{disabled:!admin},minutes(ONLINE_MIN,fs.intervalMinutes))]
+   :[h('label',null,'How to post'),mode=h('select',{disabled:!admin,on:{change:()=>{iv.disabled=!admin||mode.value!=='grouped'}}},h('option',{value:'immediate',selected:fs.mode==='immediate'},'Immediately, as it happens'),h('option',{value:'grouped',selected:fs.mode==='grouped'},'Grouped summary')),
+     h('label',null,'Summary every'),iv=h('select',{disabled:!admin||fs.mode!=='grouped'},minutes(GROUP_MIN,fs.intervalMinutes))];
+  const save=async()=>{await api('PUT','/api/platform/orgs/'+w.id+'/routes',{feature:f,channelId:sel.value,enabled:chk.checked});
+   if(fs&&sel.value)await api('PUT','/api/platform/orgs/'+w.id+'/feeds',{feature:f,mode:mode?mode.value:'immediate',intervalMinutes:Number(iv.value)})};
+  return h('div',{class:'card'},h('h2',null,title),h('div',{class:'mute'},desc),
+   h('label',null,'Channel'),sel=h('select',{disabled:!admin},h('option',{value:''},'— off —'),channels.map(c=>h('option',{value:c.id,selected:r?.channelId===c.id},'#'+c.name))),
+   h('label',{class:'row'},chk=h('input',{type:'checkbox',style:'width:auto;margin-right:8px',checked:r?r.enabled:true,disabled:!admin}),' Enabled'),
+   ...(timing||[]),
+   err?h('p',{class:'err'},'Discord refused the last post ('+err.status+'). Check the bot can view and send in that channel.'):null,
+   admin?h('p',{class:'row'},h('button',{class:'btn sm',on:{click:()=>act(save,'Saved')}},'Save'),h('button',{class:'btn sm ghost',on:{click:()=>act(()=>api('POST','/api/platform/orgs/'+w.id+'/test',{feature:f}),'Test message sent')}},'Send test')):null)}))}
+
+function bases(w,mod){let f={};const field=(k,l,attrs)=>[h('label',null,l),f[k]=h('input',attrs)];
+ const form=h('div',{class:'card'},h('h2',null,'Add a base'),field('name','Name',{maxlength:40,placeholder:'North compound'}),
+  h('div',{class:'row'},h('div',{class:'grow'},field('x','X (east)',{inputmode:'decimal'})),h('div',{class:'grow'},field('z','Z (north)',{inputmode:'decimal'})),h('div',{class:'grow'},field('radius','Radius (m)',{inputmode:'numeric',value:100}))),
+  h('label',null,'Owners / allowed gamertags (one per line)'),f.owners=h('textarea',{rows:4,placeholder:'Your gamertag\nYour crew…'}),
+  h('label',null,'Alert channel (optional — defaults to the Base pings feed)'),f.ch=h('select',null,h('option',{value:''},'Default'),channels.map(c=>h('option',{value:c.id},'#'+c.name))),
+  h('p',null,h('button',{class:'btn pri',disabled:!mod,on:{click:()=>act(()=>api('POST','/api/platform/orgs/'+w.id+'/bases',{name:f.name.value,x:f.x.value,z:f.z.value,radius:f.radius.value,owners:f.owners.value,channelId:f.ch.value||undefined}),'Base added')}},'Add base')));
+ return h('div',{class:'grid g2'},form,h('div',{class:'card'},h('h2',null,'Your bases'),w.live.baseStatus?h('p',{class:'warn'},w.live.baseStatus):null,
+  w.bases.length?h('table',null,h('tr',null,['Name','X / Z','Radius','Owners',''].map(x=>h('th',null,x))),w.bases.map(b=>h('tr',null,h('td',null,b.name),h('td',null,Math.round(b.x)+' / '+Math.round(b.z)),h('td',null,b.radius+'m'),h('td',null,b.owners.length),h('td',null,mod?h('button',{class:'btn sm ghost',on:{click:()=>confirm('Remove '+b.name+'?')&&act(()=>api('DELETE','/api/platform/orgs/'+w.id+'/bases/'+b.id),'Removed')}},'Remove'):null)))):h('p',{class:'mute'},'No bases yet.'),
+  w.live.history.length?[h('h3',null,'Recent pings'),h('table',null,w.live.history.map(x=>h('tr',null,h('td',null,new Date(x.at).toLocaleTimeString()),h('td',null,x.player+' → '+x.base),h('td',null,x.distance+'m'),h('td',{class:x.status==='sent'?'good':'err'},x.status))))]:null))}
+
+function live(w){const p=w.live.public;if(!p)return h('div',{class:'card'},h('p',null,'No data yet.'),h('p',{class:'mute'},w.nitradoConnected?'The first update arrives within a minute or two of connecting.':'Connect Nitrado on the Setup tab.'));
+ return h('div',{class:'grid g2'},h('div',{class:'card'},h('h2',null,'Online now ('+p.online.length+(p.server.max?'/'+p.server.max:'')+')'),p.online.length?h('div',null,p.online.map(n=>h('div',null,'🟢 '+n))):h('p',{class:'mute'},'Nobody online.'),h('p',{class:'mute'},'Updated '+new Date(p.updated).toLocaleTimeString())),
+  h('div',{class:'card'},h('h2',null,'Killfeed'),p.kills.length?h('table',null,p.kills.slice(0,12).map(k=>h('tr',null,h('td',null,k.t),h('td',null,k.killer+' ☠ '+k.victim),h('td',{class:'mute'},[k.weapon,k.dist!=null?k.dist+'m':''].filter(Boolean).join(' · '))))):h('p',{class:'mute'},'No kills yet.')),
+  h('div',{class:'card'},h('h2',null,'Hitfeed'),w.live.hits.length?h('table',null,w.live.hits.slice(0,12).map(x=>h('tr',null,h('td',null,x.t),h('td',null,x.attacker+' → '+x.victim),h('td',{class:'mute'},[x.part,x.dmg!=null?x.dmg+' dmg':''].filter(Boolean).join(' · '))))):h('p',{class:'mute'},'No hits yet.')),
+  h('div',{class:'card'},h('h2',null,'Top killers'),p.top.length?h('table',null,p.top.map(([n,c])=>h('tr',null,h('td',null,n),h('td',null,c)))):h('p',{class:'mute'},'—')))}
+
+function team(w,admin){let uid,role;return h('div',{class:'card',style:'max-width:620px'},h('h2',null,'Team'),h('p',{class:'mute'},'Admins can change connections and feeds, moderators can manage bases, viewers can only look. People log in with Discord.'),
+ h('table',null,members.map(m=>h('tr',null,h('td',null,m.userId),h('td',null,m.role),h('td',null,admin&&m.role!=='owner'?h('button',{class:'btn sm ghost',on:{click:()=>act(()=>api('DELETE','/api/platform/orgs/'+w.id+'/members/'+m.userId),'Removed')}},'Remove'):null)))),
+ admin?[h('h3',null,'Add someone'),uid=h('input',{inputmode:'numeric',placeholder:'Their Discord user ID'}),h('label',null,'Role'),role=h('select',null,['admin','moderator','viewer'].map(r=>h('option',{value:r},r))),
+  h('p',null,h('button',{class:'btn',on:{click:()=>act(()=>api('POST','/api/platform/orgs/'+w.id+'/members',{userId:uid.value.trim(),role:role.value}),'Saved')}},'Add / update'))]:null)}
+
+function settings(w,admin){let name,accent,pub,plat,adm,del;return h('div',{class:'grid g2'},h('div',{class:'card'},h('h2',null,'Branding & server'),
+ h('label',null,'Brand / server name'),name=h('input',{value:w.brand.name||w.name,maxlength:40}),
+ h('label',null,'Accent colour'),accent=h('input',{type:'color',value:w.brand.accent||'#e34242',style:'height:42px;padding:3px'}),
+ h('label',null,'Platform'),plat=h('select',null,['xbox','playstation','pc'].map(p=>h('option',{value:p,selected:w.server.platform===p},p))),
+ h('label',null,'ADM log folder (only if auto-detect fails)'),adm=h('input',{value:w.server.admDir,placeholder:'/games/ni123/noftp/dayzxb/config/'}),
+ h('label',null,pub=h('input',{type:'checkbox',checked:w.server.publicPage,style:'width:auto;margin-right:8px'}),'Show public page at /s/'+w.slug),
+ h('p',null,h('button',{class:'btn pri',disabled:!admin,on:{click:()=>act(()=>api('PUT','/api/platform/orgs/'+w.id+'/settings',{brandName:name.value,accent:accent.value,platform:plat.value,admDir:adm.value,publicPage:pub.checked}),'Saved')}},'Save'))),
+ w.role==='owner'?h('div',{class:'card'},h('h2',{class:'err'},'Delete workspace'),h('p',{class:'mute'},'Removes your bases, feeds, stored Nitrado token and Discord links. Type '+w.slug+' to confirm.'),del=h('input'),h('p',null,h('button',{class:'btn',on:{click:()=>act(async()=>{await api('DELETE','/api/platform/orgs/'+w.id,{confirm:del.value});orgId=''},'Deleted')}},'Delete forever'))):null)}
+setInterval(()=>{if(me&&tab==='live'&&!document.hidden)load()},30000);
+load();
+</script></body></html>
