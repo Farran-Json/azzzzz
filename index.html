@@ -893,7 +893,7 @@ function dashboardOverview(){
   if(diff<43200){const ix=11-Math.floor(diff/3600);bins[ix][key]++}
  }
  const max=Math.max(1,...bins.map(x=>x.k+x.h));
- const bars=bins.map((x,i)=>{const total=x.k+x.h,kh=Math.max(2,x.k/max*112),hh=Math.max(0,x.h/max*112);return `<g><rect class="chart-bar" x="${i*7.7+1}" y="${126-kh}" width="4.2" height="${kh}" rx="1.5"/><rect class="chart-bar hit" x="${i*7.7+1}" y="${126-kh-hh}" width="4.2" height="${hh}" rx="1.5" opacity=".85"/></g>`}).join("");
+ const bars=bins.map((x,i)=>{const kh=x.k?x.k/max*112:0,hh=x.h?x.h/max*112:0;return `<g><rect class="chart-bar" x="${i*7.7+1}" y="${126-kh}" width="4.2" height="${kh}" rx="1.5"/><rect class="chart-bar hit" x="${i*7.7+1}" y="${126-kh-hh}" width="4.2" height="${hh}" rx="1.5" opacity=".85"/></g>`}).join("");
  const total=kills.length+hits.length;
  const latest=[...kills.map(x=>({...x,_kind:"kill"})),...hits.map(x=>({...x,_kind:"hit"}))].sort((a,b)=>String(b.t||"").localeCompare(String(a.t||""))).slice(0,6);
  const activity=latest.length?latest.map(x=>x._kind==="kill"?`<div class="r" style="grid-template-columns:52px minmax(0,1fr) auto"><span class="t">${ago(x.t)}</span><span class="n"><b class="rd">${esc(x.victim||"Player")}</b> ${x.pvp?"was killed by "+esc(x.killer||"Unknown"):"died"}</span><span class="rd">KILL</span></div>`:`<div class="r" style="grid-template-columns:52px minmax(0,1fr) auto"><span class="t">${ago(x.t)}</span><span class="n"><b class="g">${esc(x.attacker||"Player")}</b> hit ${esc(x.victim||"target")}</span><span class="g">HIT</span></div>`).join(""):empty("No recent activity","Server events will appear here as players explore.");
