@@ -389,10 +389,15 @@ body{background:#080a0d;color:#f2f3f5}body.booting #app,body.booting #publicHome
 .market-item-price b{font-size:13px;color:#f0a1a3;font-variant-numeric:tabular-nums}
 .market-item-price.sell b{color:#8cdbac}
 .market-list-foot{padding:12px 16px 18px;color:#77838c;font-size:9px;line-height:1.5}
-@media(max-width:1100px){#app{padding:0 18px 95px}#nav{left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom) + 8px);transform:translateX(-50%);width:calc(100% - 28px);max-width:600px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex-direction:initial}#nav button{flex-direction:column;justify-content:center;gap:5px;padding:8px 2px}#nav button svg{width:21px;height:21px}#nav .lb{font-size:9px}#nav button.on:after{left:18%;right:18%;top:auto;bottom:0;width:auto;height:3px}#err,#grid{margin-left:0}}
+@media(max-width:1100px){#app{padding:0 18px 100px}#nav{left:12px;right:12px;top:auto;bottom:calc(env(safe-area-inset-bottom) + 8px);transform:none;width:auto;max-width:none;display:flex;flex-direction:row;gap:4px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}#nav::-webkit-scrollbar{display:none}#nav button{flex:0 0 76px;flex-direction:column;justify-content:center;gap:5px;padding:8px 3px}#nav button svg{width:20px;height:20px}#nav .lb{font-size:8px}#nav button.on:after{left:22%;right:22%;top:auto;bottom:0;width:auto;height:3px}#err,#grid{margin-left:0}}
 @media(max-width:760px){.market-shell>.market-top{padding:18px}.market-top h2{font-size:20px!important}.market-nav{padding:10px 18px}.market-welcome{padding:22px 18px;min-height:190px}.market-art{width:112px;height:120px}.market-art-gun{font-size:48px}.market-section-head{padding:22px 18px 11px}.market-action-grid{grid-template-columns:1fr;padding:0 18px 18px}.market-action{min-height:124px}.market-footer-note{margin:0 18px 18px}.market-subhead{padding:20px 18px 14px}.market-catalog-toolbar{padding:0 18px 14px;flex-wrap:wrap}.market-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 18px 20px}.tr-back{margin-left:18px!important}}
 @media(max-width:480px){.market-welcome{align-items:flex-start}.market-art{width:82px;height:96px;opacity:.85}.market-art-gun{font-size:36px}.market-welcome h3{font-size:25px}.market-category-grid{grid-template-columns:1fr}.market-action-copy b{font-size:15px}.market-nav b{display:none}.market-item{gap:8px}.market-item-name b{font-size:10px}}
 
+
+/* V38.1: full player tool navigation in the left rail */
+#nav{width:164px;max-width:164px;max-height:calc(100vh - 132px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#414b55 transparent}
+#nav button{min-height:40px}
+@media(min-width:1101px){#app{padding-left:220px}#err,#grid{margin-left:0}}
 </style></head><body class="booting">
 <main id="publicHome" hidden>
   <header class="public-nav"><a class="public-brand" href="/"><img src="logo.png" alt=""> <span>AUTHENTIC<span>Z</span></span></a><nav><a href="#features">Features</a><a href="#how">How it works</a><a href="#platform">Platform</a></nav><a class="public-login" href="/api/auth/login">Log in with Discord <span>↗</span></a></header>
@@ -993,8 +998,8 @@ async function renderShop(){
  grid.innerHTML=`<section class="box" style="--ac:#f5c542;--ac2:#f5c5422b"><header>${IC.coin}<h2>Shop</h2></header><div class="bd"><div class="note">Browse the existing trader catalogue or open World Events to place a wallet-paid order for a loot airdrop, zombie horde or custom gas airdrop. Event orders require admin review and are not deployed automatically.</div></div></section>${traderPage()}`;
  wireTraderPage();
 }
-function activeNav(t){return ["dash"].includes(t)?"home":["kills","hits","online","feeds"].includes(t)?"feeds":t==="map"?"map":t==="factions"?"factions":["trader","bounty","shop"].includes(t)?"shop":"more"}
-const TABS = [["home", "Home", IC.home], ["feeds", "Feeds", IC.pulse], ["map", "Map", IC.pin], ["shop", "Shop", IC.coin], ["more", "More", IC.gear], ["factions", "Factions", "🛡️"]];
+function activeNav(t){return ["dash"].includes(t)?"home":["kills","hits","online","feeds"].includes(t)?"feeds":t==="map"?"map":["trader","shop"].includes(t)?"shop":t==="factions"?"factions":t}
+const TABS = [["home","Home",IC.home],["feeds","Feeds",IC.pulse],["map","Map",IC.pin],["shop","Shop",IC.coin],["bounty","Bounties",IC.skull],["wallet","Wallet",IC.coin],["factions","Factions","🛡️"],["settings","Settings",IC.gear],["tools","Tools","🧰"]];
 
 function dashboardOverview(){
  const server=data.server||{},online=data.online||[],kills=data.kills||[],hits=data.hits||[];
@@ -1043,7 +1048,7 @@ function paint() {
      <div class="stat rs" id="rc">${IC.restart}<div class="v cd">–</div><div class="k" id="rk">Next reset</div><div class="sm" id="nu"></div></div>
      <div class="stat metric-kills">${IC.skull}<div class="v">${(data.kills||[]).length}</div><div class="k">Recent kills</div><div class="sm">Events in current feed</div></div>
      <div class="stat metric-hits">${IC.pulse}<div class="v">${(data.hits||[]).length}</div><div class="k">Recent hits</div><div class="sm">Events in current feed</div></div>`;
-  document.getElementById("nav").innerHTML = TABS.map(t => `<button class="${activeNav(tab) === t[0] ? "on" : ""}" data-tab="${t[0]}" aria-label="${t[1]}">${t[2]}<span class="lb">${t[1]}</span></button>`).join("");
+  document.getElementById("nav").innerHTML = TABS.concat(me?.admin?[["admin","Admin","🛠️"]]:[]).map(t => `<button class="${activeNav(tab) === t[0] ? "on" : ""}" data-tab="${t[0]}" aria-label="${t[1]}">${t[2]}<span class="lb">${t[1]}</span></button>`).join("");
   if (tab === "shop" || tab === "trader" || tab === "bounty" || tab === "factions") { if(tab==="shop"){} else if(tab==="bounty"||tab==="trader"||tab==="factions"){} }
   else if (tab === "wallet") { document.getElementById("grid").innerHTML = wallet(); }
   else if (tab === "settings") { document.getElementById("grid").innerHTML = settings(); }
