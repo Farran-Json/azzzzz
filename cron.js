@@ -70,8 +70,9 @@ export async function processFeeds(env, { row, adm, prior, routes, bases, now, s
   };
   // First run only records what is already in the log, so a new tenant does not get a flood of old events.
   const newKills = kills.filter(k => k.pvp && !seenKills.has(killId(k))), newHits = hits.filter(h => !seenHits.has(hitId(h)));
-  const killLine = k => `☠️ **${safe(k.killer)}** killed **${safe(k.victim)}**${k.weapon ? ` with **${safe(k.weapon)}**` : ''}${k.dist != null ? ` • ${k.dist}m` : ''}`;
-  const hitLine = h => `🎯 **${safe(h.attacker)}** hit **${safe(h.victim)}**${h.part ? ` • ${safe(h.part)}` : ''}${h.dmg != null ? ` • ${h.dmg} dmg` : ''}${h.weapon ? ` • ${safe(h.weapon)}` : ''}`;
+  const coords = p => Array.isArray(p) && p.length >= 2 ? `X ${Math.round(p[0])}, Z ${Math.round(p[1])}` : null;
+  const killLine = k => `☠️ **${safe(k.killer || 'Unknown cause')}** killed **${safe(k.victim)}**${k.weapon ? ` with **${safe(k.weapon)}**` : ''}${k.dist != null ? ` • ${k.dist}m` : ''}${coords(k.pos) ? ` • ${coords(k.pos)}` : ''}`;
+  const hitLine = h => `🎯 **${safe(h.attacker)}** hit **${safe(h.victim)}**${h.part ? ` • ${safe(h.part)}` : ''}${h.dmg != null ? ` • ${h.dmg} damage` : ''}${h.weapon ? ` • ${safe(h.weapon)}` : ''}${h.ammo ? ` • ${safe(h.ammo)}` : ''}${h.dist != null ? ` • ${h.dist}m` : ''}${coords(h.pos) ? ` • ${coords(h.pos)}` : ''}`;
   const topOf = (list, who) => { const c = {}; for (const e of list) c[safe(who(e))] = (c[safe(who(e))] || 0) + 1; return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; };
   // Grouped mode holds events back (they stay "unseen") and posts one summary per interval.
   // lastFlush only moves forward when the summary is delivered (or the window passed with nothing to say), so Discord failures retry.
@@ -135,9 +136,31 @@ export async function processFeeds(env, { row, adm, prior, routes, bases, now, s
     Object.assign(state, { lastSnapshot: snapshot.id, snapshotTime: snapshot.time, inside, history: history.slice(-50) });
   }
   // Public/dashboard view: written here so page views never call Nitrado.
-  const tops = {}; for (const k of parsed.kills) if (k.pvp) tops[k.killer] = (tops[k.killer] || 0) + 1;
-  state.public = { server: { name: adm.serverName || row.display_name, status: adm.status, players: adm.players, max: adm.max }, online: online.sort(), kills: kills.slice(-30).reverse().map(k => ({ t: k.t, killer: safe(k.killer), victim: safe(k.victim), weapon: k.weapon ? safe(k.weapon) : null, dist: k.dist, pvp: k.pvp })),
-    hits: hits.slice(-40).reverse().map(h => ({ t: h.t, attacker: safe(h.attacker), victim: safe(h.victim), part: h.part, dmg: h.dmg, weapon: h.weapon ? safe(h.weapon) : null })),
-    top: Object.entries(tops).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([name, count]) => [safe(name), count]), updated: now };
+  const tops = {}, profiles = {};
+  const profile = name => profiles[name] || (profiles[name] = { name: safe(name), kills: 0, deaths: 0, hitsDealt: 0, hitsTaken: 0, weapons: {} });
+  for (const k of parsed.kills) {
+    if (k.pvp) {
+      tops[k.killer] = (tops[k.killer] || 0) + 1;
+      profile(k.killer).kills++;
+      profile(k.victim).deaths++;
+      if (k.weapon) profile(k.killer).weapons[safe(k.weapon)] = (profile(k.killer).weapons[safe(k.weapon)] || 0) + 1;
+    } else if (k.victim) profile(k.victim).deaths++;
+  }
+  for (const h of parsed.hits) {
+    if (h.attacker) profile(h.attacker).hitsDealt++;
+    if (h.victim) profile(h.victim).hitsTaken++;
+  }
+  const playerStats = Object.values(profiles).map(p => ({ ...p, kd: p.deaths ? +(p.kills / p.deaths).toFixed(2) : p.kills, favouriteWeapon: Object.entries(p.weapons).sort((a,b) => b[1]-a[1])[0]?.[0] || null }))
+    .sort((a,b) => b.kills-a.kills || b.hitsDealt-a.hitsDealt).slice(0,50);
+  state.public = {
+    server: { name: adm.serverName || row.display_name, status: adm.status, players: adm.players, max: adm.max },
+    online: online.sort(),
+    kills: kills.slice(-30).reverse().map(k => ({ t:k.t, killer:safe(k.killer), victim:safe(k.victim), weapon:k.weapon?safe(k.weapon):null, dist:k.dist, pvp:k.pvp, cause:k.cause||null, pos:k.pos||null, killerPos:k.killerPos||null })),
+    hits: hits.slice(-40).reverse().map(h => ({ t:h.t, attacker:safe(h.attacker), victim:safe(h.victim), part:h.part, dmg:h.dmg, ammo:h.ammo?safe(h.ammo):null, weapon:h.weapon?safe(h.weapon):null, dist:h.dist, pos:h.pos||null, attackerPos:h.attackerPos||null })),
+    top: Object.entries(tops).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([name, count]) => [safe(name), count]),
+    playerStats,
+    combat: { kills: parsed.kills.filter(k=>k.pvp).length, deaths: parsed.kills.length, hits: parsed.hits.length, trackedPlayers: playerStats.length },
+    updated: now
+  };
   return state;
 }
