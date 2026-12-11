@@ -5,8 +5,8 @@ const clean = v => String(v || 'Unknown').replace(/[\\*_`~|>@]/g, '').replace(/\
 export const safe = clean;
 export const key = v => String(v || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('en-GB');
 export function hash(v) { let h = 2166136261; for (const c of String(v)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
-export const killId = k => hash(JSON.stringify([k.t, k.killer, k.victim, k.weapon, k.dist, k.pos]));
-export const hitId = h => hash(JSON.stringify([h.t, h.attacker, h.victim, h.part, h.dmg, h.weapon, h.pos]));
+export const killId = k => hash(JSON.stringify([k.t, k.killerId || k.killer, k.victimId || k.victim, k.weapon, k.dist, k.pos, k.cause]));
+export const hitId = h => hash(JSON.stringify([h.t, h.attackerId || h.attacker, h.victimId || h.victim, h.part, h.dmg, h.ammo, h.weapon, h.dist, h.pos]));
 
 // Latest complete PlayerList snapshot (needs "Log Playerlist" enabled on the server).
 export function latestPlayerSnapshot(text, fileName) {
