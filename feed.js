@@ -96,9 +96,25 @@ async function build(H, serviceId) {
     .map(m => Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6])).sort((a, b) => b - a).slice(0, 8);
   const gaps = starts.slice(0, -1).map((t, i) => t - starts[i + 1]).filter(g => g >= 72e5 && g <= 288e5).sort((a, b) => a - b);
   const restart = starts.length ? { last: starts[0], every: gaps.length ? gaps[Math.floor(gaps.length / 2)] : 108e5, known: gaps.length > 0 } : null;
-  const lb = {}; for (const k of r.kills) if (k.pvp) lb[k.killer] = (lb[k.killer] || 0) + 1;
+  const lb = {}, profiles = {};
+  const profile = name => profiles[name] || (profiles[name] = { name: clean(name), kills: 0, deaths: 0, hitsDealt: 0, hitsTaken: 0, weapons: {} });
+  for (const k of r.kills) {
+    if (k.pvp) {
+      lb[k.killer] = (lb[k.killer] || 0) + 1;
+      profile(k.killer).kills++;
+      profile(k.victim).deaths++;
+      if (k.weapon) profile(k.killer).weapons[clean(k.weapon)] = (profile(k.killer).weapons[clean(k.weapon)] || 0) + 1;
+    } else if (k.victim) profile(k.victim).deaths++;
+  }
+  for (const h of r.hits) {
+    if (h.attacker) profile(h.attacker).hitsDealt++;
+    if (h.victim) profile(h.victim).hitsTaken++;
+  }
+  const playerStats = Object.values(profiles).map(p => ({ ...p, kd: p.deaths ? +(p.kills / p.deaths).toFixed(2) : p.kills, favouriteWeapon: Object.entries(p.weapons).sort((a,b) => b[1]-a[1])[0]?.[0] || null }))
+    .sort((a,b) => b.kills-a.kills || b.hitsDealt-a.hitsDealt).slice(0,50);
   return { server: { name: q.server_name || 'Server', status: info.status, players: q.player_current ?? null, since: info.last_status_change ?? null, max: q.player_max ?? info.slots ?? null },
     online: [...r.online.values()], kills: r.kills.slice(-200).reverse(), hits: r.hits.slice(-300).reverse(), topKillers: Object.entries(lb).sort((a, b) => b[1] - a[1]).slice(0, 10),
+    playerStats, combat: { kills: r.kills.filter(k => k.pvp).length, deaths: r.kills.length, hits: r.hits.length, trackedPlayers: playerStats.length },
     heat: { kills: r.kills.filter(k => k.pos).slice(-600).map(k => k.pos), hits: r.hits.filter(h => h.pos).slice(-600).map(h => h.pos) },
     restart, updated: new Date().toISOString(), error: null };
 }
