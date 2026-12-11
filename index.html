@@ -59,6 +59,10 @@ body{min-height:100vh}svg{display:block}
 .gdot{width:13px;height:13px;border-radius:50%;background:var(--grn);box-shadow:0 0 10px var(--grn)}
 .k-r{grid-template-columns:minmax(0,1.15fr) 46px auto minmax(0,1.15fr) auto}
 .h-r{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr) auto}
+.combat-entry{padding:3px 0 7px;border-top:1px solid #ffffff10}.combat-entry:first-child{border-top:0}
+.combat-meta{display:flex;gap:7px 13px;flex-wrap:wrap;padding:0 2px 3px;color:var(--mute);font-size:11.5px;line-height:1.5}
+.combat-meta span{white-space:normal}.combat-meta b{color:#d8d8e2;font-weight:600}
+.player-search{margin:8px 0 12px}.player-stat-row{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(38px,.55fr));gap:8px;align-items:center;padding:10px 0;border-top:1px solid #ffffff10;font-size:13px}.player-stat-row small{display:block;color:var(--mute);font-size:10px}.player-stat-row strong{text-align:right;font-variant-numeric:tabular-nums}.player-stat-row .player-name{min-width:0;overflow-wrap:anywhere;font-weight:650}
 .b{color:var(--blue);font-weight:600}.g{color:var(--grn);font-weight:600}.rd{color:var(--red);font-weight:600}
 .wi{width:44px;height:17px;color:#fff;margin:0 auto}.kw{color:#dcdce6;font-size:14px}
 .pt{color:#ececf3;font-size:14.5px;min-width:0}.pt .wp{color:var(--mute);margin-left:5px}
@@ -262,10 +266,10 @@ const B = {
     ? lim(d.online, n).map(p => `<div class="r on-r${cls(nk.on, p)}"><span class="gdot"></span><span class="n">${esc(p.name)}</span><span class="t">${ago(p.since)}</span></div>`).join("") + more(d.online, n, "players")
     : empty("Nobody online right now", "Jump on and be the first.") },
   kills: { title: "Killfeed", c: "#ff3434", tc: "#ff3434", icon: IC.skull, count: d => d.kills.length, body: (d, n) => d.kills.length
-    ? lim(d.kills, n).map(k => `<div class="r k-r${cls(nk.k, k)}"><span class="n ${k.pvp ? "b" : "kw"}">${esc(k.pvp ? k.killer : (k.cause || "Died"))}</span>${k.pvp ? wIcon(k.weapon) : "<span></span>"}<span class="kw">killed</span><span class="n rd">${esc(k.victim)}</span><span class="t">${ago(k.t)}</span></div>`).join("") + more(d.kills, n, "kills")
+    ? lim(d.kills, n).map(k => `<div class="combat-entry"><div class="r k-r${cls(nk.k, k)}"><span class="n ${k.pvp ? "b" : "kw"}">${esc(k.pvp ? k.killer : (k.cause || "Died"))}</span>${k.pvp ? wIcon(k.weapon) : "<span></span>"}<span class="kw">killed</span><span class="n rd">${esc(k.victim)}</span><span class="t">${ago(k.t)}</span></div><div class="combat-meta">${k.weapon ? `<span>Weapon: <b>${esc(k.weapon)}</b></span>` : ""}${k.dist != null ? `<span>Distance: <b>${esc(k.dist)}m</b></span>` : ""}${Array.isArray(k.pos) ? `<span>Death location: <b>X ${esc(k.pos[0])}, Z ${esc(k.pos[1])}</b></span>` : ""}${Array.isArray(k.killerPos) ? `<span>Killer location: <b>X ${esc(k.killerPos[0])}, Z ${esc(k.killerPos[1])}</b></span>` : ""}${!k.pvp && k.cause ? `<span>Cause: <b>${esc(k.cause)}</b></span>` : ""}</div></div>`).join("") + more(d.kills, n, "kills")
     : empty("No kills yet", "Kills appear after the next fight.") },
   hits: { title: "Hitfeed", c: "#35e618", icon: IC.pulse, count: d => d.hits.length, body: (d, n) => d.hits.length
-    ? lim(d.hits, n).map(h => `<div class="r h-r${cls(nk.h, h)}"><span class="n g">${esc(h.attacker)}</span><span class="n rd">${esc(h.victim)}</span><span class="pt">${h.part ? `in the ${esc(PART[h.part] || h.part)}` : "hit"}${h.weapon ? `<span class="wp">(${esc(h.weapon)})</span>` : ""}</span><span class="t">${ago(h.t)}</span></div>`).join("") + more(d.hits, n, "hits")
+    ? lim(d.hits, n).map(h => `<div class="combat-entry"><div class="r h-r${cls(nk.h, h)}"><span class="n g">${esc(h.attacker)}</span><span class="n rd">${esc(h.victim)}</span><span class="pt">${h.part ? `in the ${esc(PART[h.part] || h.part)}` : "hit"}${h.weapon ? `<span class="wp">(${esc(h.weapon)})</span>` : ""}</span><span class="t">${ago(h.t)}</span></div><div class="combat-meta">${h.dmg != null ? `<span>Damage: <b>${esc(h.dmg)}</b></span>` : ""}${h.ammo ? `<span>Ammo: <b>${esc(h.ammo)}</b></span>` : ""}${h.dist != null ? `<span>Distance: <b>${esc(h.dist)}m</b></span>` : ""}${Array.isArray(h.pos) ? `<span>Location: <b>X ${esc(h.pos[0])}, Z ${esc(h.pos[1])}</b></span>` : ""}</div></div>`).join("") + more(d.hits, n, "hits")
     : empty("No hits logged", "Player hits appear here.") },
   map: { title: "Heatmap", c: "#b35cff", icon: IC.pin, body: () => `<canvas class="map"></canvas>` },
   top: { title: "Top Killers", c: "#ff8b3d", icon: IC.star, count: d => d.topKillers.length, body: d => d.topKillers.length
@@ -597,7 +601,7 @@ async function wireAdminPortal(){await renderAdminSection()}
 async function renderSpecialPage(){const grid=document.getElementById("grid"); if(tab==="trader"){grid.innerHTML=traderPage();wireTraderPage()} else if(tab==="bounty")grid.innerHTML=await bountyPage(); else if(tab==="factions"){grid.innerHTML=await factionsPage();wireFactions()} else if(tab==="admin"){if(!me?.admin){grid.innerHTML=`<section class="box"><div class="bd"><div class="toast">Admins only.</div></div></section>`;return}grid.innerHTML=adminPortalShell();wireAdminPortal()}}
 let feedMode="recent";
 function feedsPage(){
- const switcher=`<div class="feed-switch" role="tablist" aria-label="Activity feed">${[["recent","Recent"],["kills","Killfeed"],["hits","Hitfeed"],["online","Online"]].map(([k,v])=>`<button type="button" data-feed="${k}" class="${feedMode===k?"on":""}" aria-selected="${feedMode===k}">${v}</button>`).join("")}</div>`;
+ const switcher=`<div class="feed-switch" role="tablist" aria-label="Activity feed">${[["recent","Recent"],["kills","Killfeed"],["hits","Hitfeed"],["players","Players"],["online","Online"]].map(([k,v])=>`<button type="button" data-feed="${k}" class="${feedMode===k?"on":""}" aria-selected="${feedMode===k}">${v}</button>`).join("")}</div>`;
  let body="";
  if(feedMode==="kills") body=card("kills",false);
  else if(feedMode==="hits") body=card("hits",false);
@@ -728,6 +732,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-act=refresh]")) load();
   const a = e.target.closest("[data-act=adjust],[data-act=lookup],[data-act=pay],[data-act=register],[data-act=link],[data-act=unlink],[data-act=aunlink],[data-act=bclaim]"); if (a) { e.preventDefault(); if(a.dataset.act === "bclaim"){const ev=document.getElementById("ev-"+a.dataset.bounty), evidence=ev?.value.trim(); if(!evidence){ev?.focus();return} a.disabled=true; fetch("/api/bounty-claim",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({bountyId:a.dataset.bounty,evidence})}).then(async r=>{const j=await r.json(); if(!r.ok) throw new Error(j.error||"Claim failed"); alert("Claim submitted: "+j.claimId); renderSpecialPage()}).catch(err=>alert(err.message)).finally(()=>a.disabled=false);return} act(a.dataset.act, a.dataset.gt) }
 });
+document.addEventListener("input", e => { if(e.target.id==="combatPlayerSearch"){const q=e.target.value.trim().toLowerCase();document.querySelectorAll("[data-player-row]").forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(q))} });
 document.addEventListener("change", e => { if (e.target.id === "layer") { layer = e.target.value; drawMaps() } });
 addEventListener("resize", drawMaps);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load() });
