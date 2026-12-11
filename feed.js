@@ -49,17 +49,26 @@ function parse(text) {
     } else if (/\) killed by /.test(body)) {
       const parts = body.split(/\) killed by /);
       const v = body.match(PL), k = parts[1] && parts[1].match(PL);
-      const wep = (body.match(/ with ([^\n]*?)(?: from ([\d.]+) meters)?\s*$/) || []);
-      kills.push({ t, pos: pp(v && v[3]), victim: v ? v[1] : '?', killer: k ? k[1] : clean(parts[1]).replace(/\(.*$/, ''),
-        weapon: wep[1] ? clean(wep[1]) : null, dist: wep[2] ? +wep[2] : null, pvp: !!k });
+      const wep = body.match(/\swith\s(.+?)(?:\s+from\s+([\d.]+)\s+meters?)?\s*$/i) || [];
+      const pos = pp(v && v[3]), killerPos = pp(k && k[3]);
+      kills.push({ t, pos, victimPos: pos, killerPos, victim: v ? v[1] : '?', victimId: v ? v[2] : null,
+        killer: k ? k[1] : clean(parts[1]).replace(/\(.*$/, ''), killerId: k ? k[2] : null,
+        weapon: wep[1] ? clean(wep[1]) : null, dist: wep[2] ? +wep[2] : null,
+        pvp: !!k, cause: k ? 'player' : 'unknown' });
     } else if (/\) (died|was killed|committed suicide)/.test(body) || /\bdied\./.test(body) || /committed suicide/.test(body)) {
-      if (p) kills.push({ t, pos: pp(p[3]), victim: p[1], killer: null, weapon: null, dist: null, pvp: false,
-        cause: /suicide/.test(body) ? 'suicide' : clean((body.match(/killed by ([^\n]*)/) || [, 'died'])[1]) });
+      if (p) {
+        const pos = pp(p[3]);
+        kills.push({ t, pos, victimPos: pos, killerPos: null, victim: p[1], victimId: p[2], killer: null,
+          killerId: null, weapon: null, dist: null, pvp: false,
+          cause: /suicide/i.test(body) ? 'suicide' : clean((body.match(/killed by ([^\n]*)/i) || [, 'died'])[1]) });
+      }
     } else if (/\bhit by Player /.test(body)) {
       const v = body.match(PL), a = body.slice(body.indexOf('hit by Player')).match(PL);
-      const m = body.match(/into ([^\s(]+)(?:\(\d+\))? for ([\d.]+) damage(?: \(([^)]*)\))?(?: with ([^\n]*?))?(?: from ([\d.]+) meters)?\s*$/) || [];
-      if (v && a) hits.push({ t, pos: pp(v[3]), victim: v[1], attacker: a[1], part: m[1] || null, dmg: m[2] ? +m[2] : null,
-        ammo: m[3] || null, weapon: m[4] ? clean(m[4]) : null, dist: m[5] ? +m[5] : null });
+      const m = body.match(/into\s+([^\s(]+)(?:\(\d+\))?\s+for\s+([\d.]+)\s+damage(?:\s+\(([^)]*)\))?(?:\s+with\s+(.+?))?(?:\s+from\s+([\d.]+)\s+meters?)?\s*$/i) || [];
+      if (v && a) hits.push({ t, pos: pp(v[3]), victimPos: pp(v[3]), attackerPos: pp(a[3]),
+        victim: v[1], victimId: v[2], attacker: a[1], attackerId: a[2],
+        part: m[1] || null, dmg: m[2] ? +m[2] : null, ammo: m[3] || null,
+        weapon: m[4] ? clean(m[4]) : null, dist: m[5] ? +m[5] : null });
     }
   }
 
